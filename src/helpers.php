@@ -81,7 +81,7 @@ function upload_event_image(array $file): array
     $finfo = finfo_open(FILEINFO_MIME_TYPE);
     $mime = $finfo !== false ? (string) finfo_file($finfo, $tmpName) : '';
     if ($finfo !== false) {
-        finfo_close($finfo);
+        unset($finfo);
     }
 
     $allowed = [
