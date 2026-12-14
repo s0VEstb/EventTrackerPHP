@@ -1,0 +1,72 @@
+<?php
+
+declare(strict_types=1);
+
+$isLoggedIn = is_array($currentUser ?? null);
+$isUserAdmin = $isLoggedIn && (($currentUser['role'] ?? '') === 'admin');
+?>
+    </div>
+</main>
+
+<footer class="site-footer">
+    <div class="container footer-inner">
+        <span>© <?= date('Y') ?> EventTracker · Учебный проект (PHP 8 + MySQL)</span>
+        <div class="footer-links">
+            <a href="index.php?page=home">Главная</a>
+            <a href="index.php?page=events">Каталог</a>
+            <?php if (!$isLoggedIn): ?>
+                <a href="index.php?page=login">Войти</a>
+            <?php else: ?>
+                <a href="index.php?page=my_events">Мои записи</a>
+            <?php endif; ?>
+        </div>
+    </div>
+</footer>
+
+<!-- Нижняя панель навигации для мобильных экранов (< 768px) -->
+<nav class="tabbar glass" aria-label="Быстрая навигация">
+    <a href="index.php?page=home" class="tab"<?= nav_current_attr('home') ?>>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>
+        </svg>
+        Главная
+    </a>
+    <a href="index.php?page=events" class="tab"<?= nav_current_attr('events') ?>>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="18" rx="4"/>
+            <path d="M16 2v4M8 2v4M3 10h18"/>
+        </svg>
+        Каталог
+    </a>
+    <?php if (!$isLoggedIn): ?>
+        <a href="index.php?page=login" class="tab"<?= nav_current_attr('login') ?>>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="8" r="4"/>
+                <path d="M4 20c1.8-4 14.2-4 16 0"/>
+            </svg>
+            Войти
+        </a>
+    <?php else: ?>
+        <a href="index.php?page=my_events" class="tab"<?= nav_current_attr('my_events') ?>>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 11l3 3L22 4"/>
+                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+            </svg>
+            Записи
+        </a>
+    <?php endif; ?>
+    <?php if ($isUserAdmin): ?>
+        <a href="index.php?page=admin" class="tab"<?= nav_current_attr('admin') ?>>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+                <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+                <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+                <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+            </svg>
+            Админ
+        </a>
+    <?php endif; ?>
+</nav>
+
+</body>
+</html>
