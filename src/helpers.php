@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/i18n.php';
+
 /**
  * Escapes HTML special characters to prevent XSS in view output.
  */
@@ -65,17 +67,17 @@ function upload_event_image(array $file): array
         return ['path' => null, 'error' => null];
     }
     if ($errorCode !== UPLOAD_ERR_OK) {
-        return ['path' => null, 'error' => 'Не удалось загрузить файл изображения.'];
+        return ['path' => null, 'error' => t('err_upload_failed')];
     }
 
     $size = (int) ($file['size'] ?? 0);
     if ($size <= 0 || $size > 2 * 1024 * 1024) {
-        return ['path' => null, 'error' => 'Размер изображения не должен превышать 2 МБ.'];
+        return ['path' => null, 'error' => t('err_upload_size')];
     }
 
     $tmpName = (string) ($file['tmp_name'] ?? '');
     if ($tmpName === '' || !is_uploaded_file($tmpName)) {
-        return ['path' => null, 'error' => 'Некорректный загруженный файл.'];
+        return ['path' => null, 'error' => t('err_upload_invalid')];
     }
 
     $finfo = finfo_open(FILEINFO_MIME_TYPE);
@@ -90,18 +92,18 @@ function upload_event_image(array $file): array
         'image/webp' => 'webp',
     ];
     if (!isset($allowed[$mime])) {
-        return ['path' => null, 'error' => 'Допустимы только изображения JPG, PNG или WebP.'];
+        return ['path' => null, 'error' => t('err_upload_mime')];
     }
 
     $uploadDir = dirname(__DIR__) . '/uploads/events';
     if (!is_dir($uploadDir) && !mkdir($uploadDir, 0755, true) && !is_dir($uploadDir)) {
-        return ['path' => null, 'error' => 'Не удалось подготовить каталог для загрузки.'];
+        return ['path' => null, 'error' => t('err_upload_dir')];
     }
 
     $filename = 'event_' . bin2hex(random_bytes(8)) . '.' . $allowed[$mime];
     $destination = $uploadDir . '/' . $filename;
     if (!move_uploaded_file($tmpName, $destination)) {
-        return ['path' => null, 'error' => 'Ошибка при сохранении файла на сервере.'];
+        return ['path' => null, 'error' => t('err_upload_move')];
     }
 
     return ['path' => 'uploads/events/' . $filename, 'error' => null];

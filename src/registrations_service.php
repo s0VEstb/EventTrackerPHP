@@ -10,7 +10,7 @@ declare(strict_types=1);
 function register_for_event(PDO $pdo, int $userId, int $eventId): array
 {
     if ($userId <= 0 || $eventId <= 0) {
-        return ['ok' => false, 'message' => 'Некорректные данные для записи.'];
+        return ['ok' => false, 'message' => t('err_reg_invalid')];
     }
 
     try {
@@ -21,13 +21,13 @@ function register_for_event(PDO $pdo, int $userId, int $eventId): array
         $event = $eventStmt->fetch();
         if ($event === false) {
             $pdo->rollBack();
-            return ['ok' => false, 'message' => 'Мероприятие не найдено.'];
+            return ['ok' => false, 'message' => t('flash_event_not_found')];
         }
 
         $eventTimestamp = strtotime((string) $event['event_date']);
         if ($eventTimestamp !== false && $eventTimestamp < time()) {
             $pdo->rollBack();
-            return ['ok' => false, 'message' => 'Нельзя записаться на прошедшее мероприятие.'];
+            return ['ok' => false, 'message' => t('err_reg_past')];
         }
 
         $dupStmt = $pdo->prepare(
@@ -36,14 +36,14 @@ function register_for_event(PDO $pdo, int $userId, int $eventId): array
         $dupStmt->execute([':user_id' => $userId, ':event_id' => $eventId]);
         if ($dupStmt->fetchColumn() !== false) {
             $pdo->rollBack();
-            return ['ok' => false, 'message' => 'Вы уже записаны на это мероприятие.'];
+            return ['ok' => false, 'message' => t('err_reg_duplicate')];
         }
 
         $countStmt = $pdo->prepare('SELECT COUNT(*) FROM registrations WHERE event_id = :event_id');
         $countStmt->execute([':event_id' => $eventId]);
         if ((int) $countStmt->fetchColumn() >= (int) $event['capacity']) {
             $pdo->rollBack();
-            return ['ok' => false, 'message' => 'Свободных мест на мероприятие больше нет.'];
+            return ['ok' => false, 'message' => t('err_reg_full')];
         }
 
         $insertStmt = $pdo->prepare(
@@ -52,13 +52,13 @@ function register_for_event(PDO $pdo, int $userId, int $eventId): array
         $insertStmt->execute([':user_id' => $userId, ':event_id' => $eventId]);
         $pdo->commit();
 
-        return ['ok' => true, 'message' => 'Вы успешно записались на мероприятие.'];
+        return ['ok' => true, 'message' => t('msg_reg_success')];
     } catch (PDOException $e) {
         if ($pdo->inTransaction()) {
             $pdo->rollBack();
         }
         if ($e->getCode() === '23000') {
-            return ['ok' => false, 'message' => 'Вы уже записаны на это мероприятие.'];
+            return ['ok' => false, 'message' => t('err_reg_duplicate')];
         }
         throw $e;
     }

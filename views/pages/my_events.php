@@ -7,10 +7,10 @@ $myEvents = is_array($myEvents ?? null) ? $myEvents : [];
 <section class="page-enter">
     <div class="section-header">
         <div>
-            <span class="eyebrow">Личный кабинет</span>
-            <h1 class="t-title-1">Мои записи</h1>
+            <span class="eyebrow"><?= e(t('my_events_eyebrow')) ?></span>
+            <h1 class="t-title-1"><?= e(t('my_events_title')) ?></h1>
         </div>
-        <a href="index.php?page=events" class="btn btn--outline">Найти ещё</a>
+        <a href="index.php?page=events" class="btn btn--outline"><?= e(t('my_events_find_more')) ?></a>
     </div>
 
     <?php if (empty($myEvents)): ?>
@@ -21,9 +21,9 @@ $myEvents = is_array($myEvents ?? null) ? $myEvents : [];
                     <path d="M16 2v4M8 2v4M3 10h18"/>
                 </svg>
             </div>
-            <h2 class="t-title-3">У вас пока нет записей</h2>
-            <p>Откройте каталог и выберите ближайшее мероприятие, которое хотите посетить.</p>
-            <a href="index.php?page=events" class="btn btn--prominent">Перейти в каталог</a>
+            <h2 class="t-title-3"><?= e(t('my_events_empty_title')) ?></h2>
+            <p><?= e(t('my_events_empty_desc')) ?></p>
+            <a href="index.php?page=events" class="btn btn--prominent"><?= e(t('my_events_empty_btn')) ?></a>
         </div>
     <?php else: ?>
         <div class="ticket-list">
@@ -60,13 +60,13 @@ $myEvents = is_array($myEvents ?? null) ? $myEvents : [];
                     </div>
 
                     <div class="ticket-actions">
-                        <a href="<?= e($detailsUrl) ?>" class="btn btn--tinted btn--sm">Детали</a>
+                        <a href="<?= e($detailsUrl) ?>" class="btn btn--tinted btn--sm"><?= e(t('my_events_details')) ?></a>
                         <?php if ($isPast): ?>
-                            <span class="badge badge--muted">Прошло</span>
+                            <span class="badge badge--muted"><?= e(t('badge_past_short')) ?></span>
                         <?php else: ?>
                             <form action="index.php?page=cancel_registration" method="POST">
                                 <input type="hidden" name="event_id" value="<?= $eventId ?>">
-                                <button type="submit" class="btn btn--destructive-ghost btn--sm">Отменить запись</button>
+                                <button type="submit" class="btn btn--destructive-ghost btn--sm"><?= e(t('details_cancel_btn')) ?></button>
                             </form>
                         <?php endif; ?>
                     </div>

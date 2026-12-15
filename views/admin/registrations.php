@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 $event = is_array($event ?? null) ? $event : [];
@@ -12,29 +13,16 @@ $currentQ = (string) ($filters['q'] ?? '');
 $currentSort = (string) ($filters['sort'] ?? 'newest');
 $hasActiveFilters = $currentQ !== '' || $currentSort !== 'newest';
 
-$formatDateRu = static function (?string $raw): string {
-    if ($raw === null || $raw === '') {
-        return '';
+$formatAdminDate = static function (?string $raw): string {
+    if (function_exists('format_ru_date')) {
+        return format_ru_date($raw, true);
     }
-    $timestamp = strtotime($raw);
-    if ($timestamp === false) {
-        return $raw;
-    }
-    $months = [
-        1 => 'янв', 2 => 'фев', 3 => 'мар', 4 => 'апр',
-        5 => 'май', 6 => 'июн', 7 => 'июл', 8 => 'авг',
-        9 => 'сен', 10 => 'окт', 11 => 'ноя', 12 => 'дек',
-    ];
-    $day = date('d', $timestamp);
-    $month = $months[(int) date('n', $timestamp)] ?? date('m', $timestamp);
-    $year = date('Y', $timestamp);
-    $time = date('H:i', $timestamp);
-    return "{$day} {$month} {$year}, {$time}";
+    return (string) ($raw ?? '');
 };
 
 $metaParts = [];
 if (!empty($event['event_date'])) {
-    $metaParts[] = $formatDateRu((string) $event['event_date']);
+    $metaParts[] = $formatAdminDate((string) $event['event_date']);
 }
 if (!empty($event['location'])) {
     $metaParts[] = (string) $event['location'];
@@ -45,56 +33,56 @@ if (!empty($event['location'])) {
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M15 18l-6-6 6-6"/>
         </svg>
-        Назад в админ-панель
+        <?= e(t('admin_back')) ?>
     </a>
 
     <div class="section-header">
         <div>
-            <span class="eyebrow">Список участников</span>
+            <span class="eyebrow"><?= e(t('reg_list_eyebrow')) ?></span>
             <h1 class="t-title-1"><?= e((string) ($event['title'] ?? '')) ?></h1>
             <p class="t-subhead" style="margin-top: 4px;">
                 <?php if (!empty($metaParts)): ?>
                     <?= e(implode(' · ', $metaParts)) ?> ·
                 <?php endif; ?>
-                Записалось: <span class="t-num"><?= $totalRegistered ?> / <?= $capacity ?></span>
+                <?= e(t('reg_list_recorded')) ?> <span class="t-num"><?= $totalRegistered ?> / <?= $capacity ?></span>
                 <?php if ($hasActiveFilters): ?>
-                    · Найдено: <span class="t-num"><?= count($registrations) ?></span>
+                    · <?= e(t('reg_list_found')) ?> <span class="t-num"><?= count($registrations) ?></span>
                 <?php endif; ?>
             </p>
         </div>
         <?php if ($eventId > 0): ?>
-            <a href="index.php?page=event_details&amp;id=<?= $eventId ?>" class="btn btn--outline">Открыть страницу события</a>
+            <a href="index.php?page=event_details&amp;id=<?= $eventId ?>" class="btn btn--outline"><?= e(t('reg_open_event_page')) ?></a>
         <?php endif; ?>
     </div>
 
-    <form action="index.php" method="GET" class="filter-bar" role="search" aria-label="Поиск участников">
+    <form action="index.php" method="GET" class="filter-bar" role="search" aria-label="<?= e(t('reg_filter_aria')) ?>">
         <input type="hidden" name="page" value="admin_registrations">
         <input type="hidden" name="id" value="<?= $eventId ?>">
         <div class="filter-grid filter-grid--compact">
             <div class="form-group">
-                <label for="reg-filter-q" class="field-label">Поиск участника</label>
+                <label for="reg-filter-q" class="field-label"><?= e(t('reg_search_label')) ?></label>
                 <input
                     id="reg-filter-q"
                     type="search"
                     name="q"
                     class="field"
-                    placeholder="Имя или email..."
+                    placeholder="<?= e(t('reg_search_placeholder')) ?>"
                     value="<?= e($currentQ) ?>"
                 >
             </div>
 
             <div class="form-group">
-                <label for="reg-filter-sort" class="field-label">Сортировка</label>
+                <label for="reg-filter-sort" class="field-label"><?= e(t('filter_sort')) ?></label>
                 <select id="reg-filter-sort" name="sort" class="select-field">
-                    <option value="newest"<?= $currentSort === 'newest' ? ' selected' : '' ?>>Сначала новые</option>
-                    <option value="oldest"<?= $currentSort === 'oldest' ? ' selected' : '' ?>>Сначала ранние</option>
-                    <option value="name_asc"<?= $currentSort === 'name_asc' ? ' selected' : '' ?>>По имени (А–Я)</option>
+                    <option value="newest"<?= $currentSort === 'newest' ? ' selected' : '' ?>><?= e(t('reg_sort_newest')) ?></option>
+                    <option value="oldest"<?= $currentSort === 'oldest' ? ' selected' : '' ?>><?= e(t('reg_sort_oldest')) ?></option>
+                    <option value="name_asc"<?= $currentSort === 'name_asc' ? ' selected' : '' ?>><?= e(t('reg_sort_name_asc')) ?></option>
                 </select>
             </div>
 
             <div class="filter-actions">
-                <button type="submit" class="btn btn--prominent">Найти</button>
-                <a href="index.php?page=admin_registrations&amp;id=<?= $eventId ?>" class="btn btn--outline">Сбросить</a>
+                <button type="submit" class="btn btn--prominent"><?= e(t('reg_find_btn')) ?></button>
+                <a href="index.php?page=admin_registrations&amp;id=<?= $eventId ?>" class="btn btn--outline"><?= e(t('filter_reset')) ?></a>
             </div>
         </div>
     </form>
@@ -108,12 +96,12 @@ if (!empty($event['location'])) {
                 </svg>
             </div>
             <?php if ($hasActiveFilters): ?>
-                <h2 class="t-title-3">Участники не найдены</h2>
-                <p>По вашему запросу совпадений нет. Попробуйте изменить поиск или сбросить фильтр.</p>
-                <a href="index.php?page=admin_registrations&amp;id=<?= $eventId ?>" class="btn btn--prominent">Сбросить фильтр</a>
+                <h2 class="t-title-3"><?= e(t('reg_empty_filtered_title')) ?></h2>
+                <p><?= e(t('reg_empty_filtered_desc')) ?></p>
+                <a href="index.php?page=admin_registrations&amp;id=<?= $eventId ?>" class="btn btn--prominent"><?= e(t('reg_reset_filter')) ?></a>
             <?php else: ?>
-                <h2 class="t-title-3">Пока никто не записался</h2>
-                <p>Как только пользователи зарегистрируются на мероприятие, их список появится здесь.</p>
+                <h2 class="t-title-3"><?= e(t('reg_empty_title')) ?></h2>
+                <p><?= e(t('reg_empty_desc')) ?></p>
             <?php endif; ?>
         </div>
     <?php else: ?>
@@ -123,9 +111,9 @@ if (!empty($event['location'])) {
                     <thead>
                         <tr>
                             <th>#</th>
-                            <th>Участник</th>
-                            <th>Email</th>
-                            <th>Дата записи</th>
+                            <th><?= e(t('reg_col_participant')) ?></th>
+                            <th><?= e(t('reg_col_email')) ?></th>
+                            <th><?= e(t('reg_col_date')) ?></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -134,7 +122,7 @@ if (!empty($event['location'])) {
                                 <td class="t-num"><?= $index + 1 ?></td>
                                 <td class="cell-primary"><?= e((string) ($registration['full_name'] ?? '')) ?></td>
                                 <td><?= e((string) ($registration['email'] ?? '')) ?></td>
-                                <td class="t-num"><?= e($formatDateRu((string) ($registration['registered_at'] ?? ''))) ?></td>
+                                <td class="t-num"><?= e($formatAdminDate((string) ($registration['registered_at'] ?? ''))) ?></td>
                             </tr>
                         <?php endforeach; ?>
                     </tbody>

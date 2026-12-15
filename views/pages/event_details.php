@@ -19,14 +19,14 @@ $imagePath = trim((string) ($event['image_path'] ?? ''));
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M15 18l-6-6 6-6"/>
         </svg>
-        Назад к каталогу
+        <?= e(t('back_to_catalog')) ?>
     </a>
 
     <div class="detail-layout">
         <div>
             <?php if ($imagePath !== ''): ?>
                 <div class="detail-cover">
-                    <img src="<?= e($imagePath) ?>" alt="<?= e((string) ($event['title'] ?? 'Постер мероприятия')) ?>">
+                    <img src="<?= e($imagePath) ?>" alt="<?= e((string) ($event['title'] ?? t('event_poster_alt'))) ?>">
                 </div>
             <?php else: ?>
                 <div class="detail-cover event-cover--placeholder">
@@ -47,22 +47,22 @@ $imagePath = trim((string) ($event['image_path'] ?? ''));
             </div>
         </div>
 
-        <aside class="detail-sidebar" aria-label="Детали и запись">
+        <aside class="detail-sidebar" aria-label="<?= e(t('details_sidebar_aria')) ?>">
             <div class="info-list">
                 <div class="info-row">
-                    <span class="info-row__label">Дата и время</span>
+                    <span class="info-row__label"><?= e(t('details_date_label')) ?></span>
                     <span class="info-row__value"><?= e(format_ru_date((string) ($event['event_date'] ?? ''), true)) ?></span>
                 </div>
                 <div class="info-row">
-                    <span class="info-row__label">Место</span>
+                    <span class="info-row__label"><?= e(t('details_location_label')) ?></span>
                     <span class="info-row__value"><?= e((string) ($event['location'] ?? '')) ?></span>
                 </div>
                 <div class="info-row">
-                    <span class="info-row__label">Организатор</span>
+                    <span class="info-row__label"><?= e(t('details_organizer_label')) ?></span>
                     <span class="info-row__value"><?= e((string) ($event['organizer_name'] ?? '')) ?></span>
                 </div>
                 <div class="info-row">
-                    <span class="info-row__label">Участники</span>
+                    <span class="info-row__label"><?= e(t('details_participants_label')) ?></span>
                     <span class="info-row__value"><?= $registered ?> / <?= $capacity ?></span>
                 </div>
             </div>
@@ -73,16 +73,16 @@ $imagePath = trim((string) ($event['image_path'] ?? ''));
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M5 13l4 4L19 7"/>
                         </svg>
-                        Вы участвовали в этом событии
+                        <?= e(t('details_past_participated')) ?>
                     </span>
-                    <p class="t-subhead" style="margin-bottom: var(--space-4);">Мероприятие уже прошло, изменение записи недоступно.</p>
-                    <button type="button" class="btn btn--tinted btn--block" disabled>Мероприятие завершено</button>
+                    <p class="t-subhead" style="margin-bottom: var(--space-4);"><?= e(t('details_past_participated_desc')) ?></p>
+                    <button type="button" class="btn btn--tinted btn--block" disabled><?= e(t('details_event_finished_btn')) ?></button>
 
                 <?php elseif ($isPast): ?>
-                    <span class="badge badge--muted" style="margin-bottom: var(--space-3);">Мероприятие завершено</span>
-                    <h2 class="t-title-3" style="margin-bottom: 6px;">Регистрация закрыта</h2>
-                    <p class="t-subhead" style="margin-bottom: var(--space-4);">Это событие уже прошло, запись на него недоступна.</p>
-                    <button type="button" class="btn btn--tinted btn--block" disabled>Мероприятие завершено</button>
+                    <span class="badge badge--muted" style="margin-bottom: var(--space-3);"><?= e(t('details_event_finished_badge')) ?></span>
+                    <h2 class="t-title-3" style="margin-bottom: 6px;"><?= e(t('details_reg_closed_title')) ?></h2>
+                    <p class="t-subhead" style="margin-bottom: var(--space-4);"><?= e(t('details_past_desc')) ?></p>
+                    <button type="button" class="btn btn--tinted btn--block" disabled><?= e(t('details_event_finished_btn')) ?></button>
 
                 <?php elseif (!$isLoggedIn): ?>
                     <?php if ($isFull): ?>
@@ -91,16 +91,16 @@ $imagePath = trim((string) ($event['image_path'] ?? ''));
                                 <circle cx="12" cy="12" r="9"/>
                                 <path d="M9 9l6 6M15 9l-6 6"/>
                             </svg>
-                            Свободных мест нет
+                            <?= e(t('details_no_seats_pill')) ?>
                         </span>
-                        <p class="t-subhead" style="margin-bottom: var(--space-4);">Достигнут лимит в <?= $capacity ?> участников.</p>
-                        <button type="button" class="btn btn--tinted btn--block" disabled>Запись закрыта</button>
+                        <p class="t-subhead" style="margin-bottom: var(--space-4);"><?= e(t('details_capacity_reached', ['capacity' => $capacity])) ?></p>
+                        <button type="button" class="btn btn--tinted btn--block" disabled><?= e(t('details_reg_closed_btn')) ?></button>
                     <?php else: ?>
-                        <h2 class="t-title-3" style="margin-bottom: 6px;">Запись на событие</h2>
+                        <h2 class="t-title-3" style="margin-bottom: 6px;"><?= e(t('details_guest_title')) ?></h2>
                         <p class="t-subhead" style="margin-bottom: var(--space-4);">
-                            Войдите в аккаунт, чтобы забронировать место. <?= e(format_seats_left($seatsLeft)) ?>.
+                            <?= e(t('details_guest_desc', ['seats' => format_seats_left($seatsLeft)])) ?>
                         </p>
-                        <a href="index.php?page=login" class="btn btn--prominent btn--block">Войти для записи</a>
+                        <a href="index.php?page=login" class="btn btn--prominent btn--block"><?= e(t('details_login_to_reg')) ?></a>
                     <?php endif; ?>
 
                 <?php elseif ($isRegistered): ?>
@@ -108,12 +108,12 @@ $imagePath = trim((string) ($event['image_path'] ?? ''));
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M5 13l4 4L19 7"/>
                         </svg>
-                        Вы записаны на это событие
+                        <?= e(t('details_registered_pill')) ?>
                     </span>
-                    <p class="t-subhead" style="margin-bottom: var(--space-4);">Событие добавлено в ваш личный кабинет «Мои записи».</p>
+                    <p class="t-subhead" style="margin-bottom: var(--space-4);"><?= e(t('details_registered_desc')) ?></p>
                     <form action="index.php?page=cancel_registration" method="POST">
                         <input type="hidden" name="event_id" value="<?= $eventId ?>">
-                        <button type="submit" class="btn btn--destructive-ghost btn--block">Отменить запись</button>
+                        <button type="submit" class="btn btn--destructive-ghost btn--block"><?= e(t('details_cancel_btn')) ?></button>
                     </form>
 
                 <?php elseif ($isFull): ?>
@@ -122,19 +122,19 @@ $imagePath = trim((string) ($event['image_path'] ?? ''));
                             <circle cx="12" cy="12" r="9"/>
                             <path d="M9 9l6 6M15 9l-6 6"/>
                         </svg>
-                        Свободных мест нет
+                        <?= e(t('details_no_seats_pill')) ?>
                     </span>
-                    <p class="t-subhead" style="margin-bottom: var(--space-4);">Достигнут лимит в <?= $capacity ?> участников.</p>
-                    <button type="button" class="btn btn--tinted btn--block" disabled>Запись закрыта</button>
+                    <p class="t-subhead" style="margin-bottom: var(--space-4);"><?= e(t('details_capacity_reached', ['capacity' => $capacity])) ?></p>
+                    <button type="button" class="btn btn--tinted btn--block" disabled><?= e(t('details_reg_closed_btn')) ?></button>
 
                 <?php else: ?>
-                    <h2 class="t-title-3" style="margin-bottom: 6px;">Участие открыто</h2>
+                    <h2 class="t-title-3" style="margin-bottom: 6px;"><?= e(t('details_open_title')) ?></h2>
                     <p class="t-subhead" style="margin-bottom: var(--space-4);">
-                        <?= e(format_seats_left($seatsLeft)) ?>. Место закрепляется за вашим профилем мгновенно.
+                        <?= e(t('details_open_desc', ['seats' => format_seats_left($seatsLeft)])) ?>
                     </p>
                     <form action="index.php?page=register_event" method="POST">
                         <input type="hidden" name="event_id" value="<?= $eventId ?>">
-                        <button type="submit" class="btn btn--prominent btn--block">Записаться на событие</button>
+                        <button type="submit" class="btn btn--prominent btn--block"><?= e(t('details_register_btn')) ?></button>
                     </form>
                 <?php endif; ?>
             </div>

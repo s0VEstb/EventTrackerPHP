@@ -13,32 +13,31 @@ $currentSort = (string) ($filters['sort'] ?? 'date_asc');
 <section class="page-enter">
     <div class="section-header">
         <div>
-            <span class="eyebrow">Афиша</span>
-            <h1 class="t-title-1">Каталог мероприятий</h1>
+            <span class="eyebrow"><?= e(t('events_eyebrow')) ?></span>
+            <h1 class="t-title-1"><?= e(t('events_title')) ?></h1>
         </div>
-        <span class="t-footnote t-num">Найдено: <?= count($events) ?></span>
+        <span class="t-footnote t-num"><?= e(t('events_found', ['count' => count($events)])) ?></span>
     </div>
 
-    <!-- Форма поиска и фильтрации отправляется через GET, чтобы параметры сохранялись в URL -->
-    <form action="index.php" method="GET" class="filter-bar" role="search" aria-label="Поиск и фильтрация мероприятий">
+    <form action="index.php" method="GET" class="filter-bar" role="search" aria-label="<?= e(t('filter_aria')) ?>">
         <input type="hidden" name="page" value="events">
         <div class="filter-grid">
             <div class="form-group">
-                <label for="filter-q" class="field-label">Поиск</label>
+                <label for="filter-q" class="field-label"><?= e(t('filter_search')) ?></label>
                 <input
                     id="filter-q"
                     type="search"
                     name="q"
                     class="field"
-                    placeholder="Название, описание или место..."
+                    placeholder="<?= e(t('filter_search_placeholder')) ?>"
                     value="<?= e($currentQuery) ?>"
                 >
             </div>
 
             <div class="form-group">
-                <label for="filter-category" class="field-label">Категория</label>
+                <label for="filter-category" class="field-label"><?= e(t('filter_category')) ?></label>
                 <select id="filter-category" name="category" class="select-field">
-                    <option value="">Все категории</option>
+                    <option value=""><?= e(t('filter_all_categories')) ?></option>
                     <?php foreach ($categories as $cat): ?>
                         <?php $catStr = (string) $cat; ?>
                         <option value="<?= e($catStr) ?>"<?= $currentCategory === $catStr ? ' selected' : '' ?>>
@@ -49,17 +48,17 @@ $currentSort = (string) ($filters['sort'] ?? 'date_asc');
             </div>
 
             <div class="form-group">
-                <label for="filter-sort" class="field-label">Сортировка</label>
+                <label for="filter-sort" class="field-label"><?= e(t('filter_sort')) ?></label>
                 <select id="filter-sort" name="sort" class="select-field">
-                    <option value="date_asc"<?= $currentSort === 'date_asc' ? ' selected' : '' ?>>Сначала ближайшие</option>
-                    <option value="date_desc"<?= $currentSort === 'date_desc' ? ' selected' : '' ?>>Сначала поздние</option>
-                    <option value="title_asc"<?= $currentSort === 'title_asc' ? ' selected' : '' ?>>По названию (А–Я)</option>
+                    <option value="date_asc"<?= $currentSort === 'date_asc' ? ' selected' : '' ?>><?= e(t('sort_date_asc')) ?></option>
+                    <option value="date_desc"<?= $currentSort === 'date_desc' ? ' selected' : '' ?>><?= e(t('sort_date_desc')) ?></option>
+                    <option value="title_asc"<?= $currentSort === 'title_asc' ? ' selected' : '' ?>><?= e(t('sort_title_asc')) ?></option>
                 </select>
             </div>
 
             <div class="filter-actions">
-                <button type="submit" class="btn btn--prominent">Применить</button>
-                <a href="index.php?page=events" class="btn btn--outline">Сбросить</a>
+                <button type="submit" class="btn btn--prominent"><?= e(t('filter_apply')) ?></button>
+                <a href="index.php?page=events" class="btn btn--outline"><?= e(t('filter_reset')) ?></a>
             </div>
         </div>
     </form>
@@ -72,13 +71,13 @@ $currentSort = (string) ($filters['sort'] ?? 'date_asc');
                     <path d="M21 21l-4.35-4.35"/>
                 </svg>
             </div>
-            <h2 class="t-title-3">Мероприятия не найдены</h2>
+            <h2 class="t-title-3"><?= e(t('events_empty_title')) ?></h2>
             <?php if (trim($currentQuery) !== ''): ?>
-                <p>По вашему запросу «<?= e($currentQuery) ?>» ничего не нашлось. Попробуйте изменить фильтры или сбросить поиск.</p>
+                <p><?= e(t('events_empty_query', ['query' => $currentQuery])) ?></p>
             <?php else: ?>
-                <p>По выбранным параметрам событий нет. Попробуйте изменить фильтры или сбросить поиск.</p>
+                <p><?= e(t('events_empty_default')) ?></p>
             <?php endif; ?>
-            <a href="index.php?page=events" class="btn btn--prominent">Сбросить фильтры</a>
+            <a href="index.php?page=events" class="btn btn--prominent"><?= e(t('filter_reset_all')) ?></a>
         </div>
     <?php else: ?>
         <div class="event-grid">
@@ -135,7 +134,7 @@ $currentSort = (string) ($filters['sort'] ?? 'date_asc');
                                     <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
                                     <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
                                 </svg>
-                                <?= $registered ?> / <?= $capacity ?> участников
+                                <?= e(t('participants_count', ['registered' => $registered, 'capacity' => $capacity])) ?>
                             </span>
                         </div>
 
@@ -145,13 +144,13 @@ $currentSort = (string) ($filters['sort'] ?? 'date_asc');
 
                         <div class="event-footer">
                             <?php if ($isPast): ?>
-                                <span class="badge badge--muted">Завершено</span>
+                                <span class="badge badge--muted"><?= e(t('badge_finished')) ?></span>
                             <?php elseif ($seatsLeft <= 0): ?>
-                                <span class="badge badge--danger">Мест нет</span>
+                                <span class="badge badge--danger"><?= e(t('seats_none')) ?></span>
                             <?php else: ?>
                                 <span class="t-footnote"><?= e(format_seats_left($seatsLeft)) ?></span>
                             <?php endif; ?>
-                            <a href="<?= e($detailsUrl) ?>" class="btn btn--tinted btn--sm">Подробнее</a>
+                            <a href="<?= e($detailsUrl) ?>" class="btn btn--tinted btn--sm"><?= e(t('btn_details')) ?></a>
                         </div>
                     </div>
                 </article>

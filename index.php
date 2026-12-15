@@ -15,17 +15,19 @@ require_once __DIR__ . '/src/auth.php';
 require_once __DIR__ . '/src/events_service.php';
 require_once __DIR__ . '/src/registrations_service.php';
 
+init_language();
+
 function render_error_page(int $status, string $title, string $message): void
 {
     http_response_code($status);
-    echo '<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8">'
+    echo '<!DOCTYPE html><html lang="' . e(current_lang()) . '"><head><meta charset="UTF-8">'
         . '<meta name="viewport" content="width=device-width, initial-scale=1">'
         . '<title>' . e($title) . '</title>'
         . '<link rel="stylesheet" href="css/style.css"></head>'
         . '<body><main class="site-main"><div class="container">'
         . '<div class="empty-state"><h1>' . e($title) . '</h1>'
         . '<p>' . e($message) . '</p>'
-        . '<a href="index.php?page=home" class="btn btn--prominent">На главную</a>'
+        . '<a href="index.php?page=home" class="btn btn--prominent">' . e(t('error_back_home')) . '</a>'
         . '</div></div></main></body></html>';
 }
 
@@ -45,14 +47,14 @@ function handle_login(PDO $pdo): void
 
         $result = login_user($pdo, $email, $password);
         if ($result['ok']) {
-            set_flash('success', 'Вы успешно вошли в аккаунт.');
+            set_flash('success', t('flash_login_success'));
             redirect('home');
         }
-        $errors['auth'] = $result['error'] ?? 'Неверный email или пароль.';
+        $errors['auth'] = $result['error'] ?? t('err_login_fallback');
     }
 
     render_view('pages/login.php', [
-        'pageTitle' => 'Вход — EventTracker',
+        'pageTitle' => t('title_login'),
         'errors' => $errors,
         'old' => $old,
     ]);
@@ -75,11 +77,11 @@ function handle_register(PDO $pdo): void
         $old = ['full_name' => $fullName, 'email' => $email];
 
         if ($password !== $passwordConfirm) {
-            $errors['password_confirm'] = 'Пароли не совпадают.';
+            $errors['password_confirm'] = t('err_password_mismatch');
         } else {
             $result = register_user($pdo, $fullName, $email, $password);
             if ($result['ok']) {
-                set_flash('success', 'Регистрация завершена. Войдите в аккаунт.');
+                set_flash('success', t('flash_register_success'));
                 redirect('login');
             }
             $errors = $result['errors'];
@@ -87,7 +89,7 @@ function handle_register(PDO $pdo): void
     }
 
     render_view('pages/register.php', [
-        'pageTitle' => 'Регистрация — EventTracker',
+        'pageTitle' => t('title_register'),
         'errors' => $errors,
         'old' => $old,
     ]);
@@ -100,7 +102,7 @@ function handle_event_form(PDO $pdo, string $mode): void
     $eventId = $mode === 'edit' ? (int) ($_GET['id'] ?? 0) : 0;
     $existing = $mode === 'edit' ? get_event_by_id($pdo, $eventId) : null;
     if ($mode === 'edit' && $existing === null) {
-        set_flash('error', 'Мероприятие не найдено.');
+        set_flash('error', t('flash_event_not_found'));
         redirect('admin');
     }
 
@@ -145,10 +147,10 @@ function handle_event_form(PDO $pdo, string $mode): void
                 }
                 if ($mode === 'create') {
                     create_event($pdo, $input, (int) current_user()['id']);
-                    set_flash('success', 'Мероприятие успешно создано.');
+                    set_flash('success', t('flash_event_created'));
                 } else {
                     update_event($pdo, $eventId, $input);
-                    set_flash('success', 'Изменения сохранены.');
+                    set_flash('success', t('flash_event_updated'));
                 }
                 redirect('admin');
             }
@@ -157,7 +159,7 @@ function handle_event_form(PDO $pdo, string $mode): void
     }
 
     render_view('admin/event_form.php', [
-        'pageTitle' => ($mode === 'create' ? 'Создать событие' : 'Редактировать событие') . ' — EventTracker',
+        'pageTitle' => $mode === 'create' ? t('title_admin_create') : t('title_admin_edit'),
         'mode' => $mode,
         'event' => $event,
         'errors' => $errors,
@@ -167,14 +169,14 @@ function handle_event_form(PDO $pdo, string $mode): void
 function handle_post_action(PDO $pdo, string $page): void
 {
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-        set_flash('error', 'Недопустимый метод запроса.');
+        set_flash('error', t('flash_invalid_method'));
         redirect('home');
     }
 
     if ($page === 'logout') {
         require_auth();
         logout_user();
-        set_flash('success', 'Вы вышли из аккаунта.');
+        set_flash('success', t('flash_logout_success'));
         redirect('home');
     }
 
@@ -182,7 +184,7 @@ function handle_post_action(PDO $pdo, string $page): void
         require_auth();
         $eventId = (int) ($_POST['event_id'] ?? 0);
         if ($eventId <= 0) {
-            set_flash('error', 'Мероприятие не найдено.');
+            set_flash('error', t('flash_event_not_found'));
             redirect('events');
         }
         $result = register_for_event($pdo, (int) current_user()['id'], $eventId);
@@ -194,7 +196,7 @@ function handle_post_action(PDO $pdo, string $page): void
         require_auth();
         $eventId = (int) ($_POST['event_id'] ?? 0);
         $ok = cancel_registration($pdo, (int) current_user()['id'], $eventId);
-        set_flash($ok ? 'success' : 'error', $ok ? 'Запись отменена.' : 'Запись не найдена.');
+        set_flash($ok ? 'success' : 'error', $ok ? t('flash_cancel_success') : t('flash_cancel_error'));
         redirect('my_events');
     }
 
@@ -202,7 +204,7 @@ function handle_post_action(PDO $pdo, string $page): void
         require_admin();
         $eventId = (int) ($_POST['event_id'] ?? 0);
         $ok = delete_event($pdo, $eventId);
-        set_flash($ok ? 'success' : 'error', $ok ? 'Мероприятие удалено.' : 'Мероприятие не найдено.');
+        set_flash($ok ? 'success' : 'error', $ok ? t('flash_event_deleted') : t('flash_event_not_found'));
         redirect('admin');
     }
 }
@@ -212,7 +214,7 @@ function dispatch(PDO $pdo, string $page): void
     switch ($page) {
         case 'home':
             render_view('pages/home.php', [
-                'pageTitle' => 'Главная — EventTracker',
+                'pageTitle' => t('title_home'),
                 'upcomingEvents' => get_events($pdo, ['upcoming_only' => true, 'limit' => 6]),
             ]);
             return;
@@ -224,7 +226,7 @@ function dispatch(PDO $pdo, string $page): void
                 'sort' => trim((string) ($_GET['sort'] ?? 'date_asc')),
             ];
             render_view('pages/events.php', [
-                'pageTitle' => 'Каталог мероприятий — EventTracker',
+                'pageTitle' => t('title_events'),
                 'events' => get_events($pdo, $filters),
                 'categories' => get_event_categories($pdo),
                 'filters' => $filters,
@@ -235,12 +237,12 @@ function dispatch(PDO $pdo, string $page): void
             $id = (int) ($_GET['id'] ?? 0);
             $event = get_event_by_id($pdo, $id);
             if ($event === null) {
-                set_flash('error', 'Мероприятие не найдено.');
+                set_flash('error', t('flash_event_not_found'));
                 redirect('events');
             }
             $user = current_user();
             render_view('pages/event_details.php', [
-                'pageTitle' => $event['title'] . ' — EventTracker',
+                'pageTitle' => t('title_event_details', ['title' => (string) $event['title']]),
                 'event' => $event,
                 'isRegistered' => $user !== null && is_user_registered($pdo, (int) $user['id'], $id),
             ]);
@@ -257,7 +259,7 @@ function dispatch(PDO $pdo, string $page): void
         case 'my_events':
             require_auth();
             render_view('pages/my_events.php', [
-                'pageTitle' => 'Мои записи — EventTracker',
+                'pageTitle' => t('title_my_events'),
                 'myEvents' => get_user_registrations($pdo, (int) current_user()['id']),
             ]);
             return;
@@ -272,7 +274,7 @@ function dispatch(PDO $pdo, string $page): void
                 'sort' => trim((string) ($_GET['sort'] ?? 'date_asc')),
             ];
             render_view('admin/dashboard.php', [
-                'pageTitle' => 'Админ-панель — EventTracker',
+                'pageTitle' => t('title_admin'),
                 'events' => get_events($pdo, $filters),
                 'categories' => get_event_categories($pdo),
                 'filters' => $filters,
@@ -292,7 +294,7 @@ function dispatch(PDO $pdo, string $page): void
             $id = (int) ($_GET['id'] ?? 0);
             $event = get_event_by_id($pdo, $id);
             if ($event === null) {
-                set_flash('error', 'Мероприятие не найдено.');
+                set_flash('error', t('flash_event_not_found'));
                 redirect('admin');
             }
             $filters = [
@@ -300,7 +302,7 @@ function dispatch(PDO $pdo, string $page): void
                 'sort' => trim((string) ($_GET['sort'] ?? 'newest')),
             ];
             render_view('admin/registrations.php', [
-                'pageTitle' => 'Участники: ' . $event['title'] . ' — EventTracker',
+                'pageTitle' => t('title_admin_registrations', ['title' => (string) $event['title']]),
                 'event' => $event,
                 'registrations' => get_event_registrations($pdo, $id, $filters),
                 'filters' => $filters,
@@ -315,7 +317,7 @@ function dispatch(PDO $pdo, string $page): void
             return;
 
         default:
-            render_error_page(404, 'Страница не найдена (404)', 'Запрошенный маршрут не существует.');
+            render_error_page(404, t('error_404_title'), t('error_404_message'));
             return;
     }
 }
@@ -330,5 +332,5 @@ try {
     dispatch($pdo, $page);
 } catch (Throwable $e) {
     error_log('[EventTracker] ' . $e->getMessage());
-    render_error_page(500, 'Внутренняя ошибка сервера', 'Не удалось обработать запрос. Проверьте подключение к базе данных.');
+    render_error_page(500, t('error_500_title'), t('error_500_message'));
 }

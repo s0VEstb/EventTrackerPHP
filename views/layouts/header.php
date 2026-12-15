@@ -39,7 +39,7 @@ if (!function_exists('nav_current_attr')) {
 
 if (!function_exists('format_ru_date')) {
     /**
-     * Переводит дату из формата MySQL (Y-m-d H:i:s) в читаемый вид: "18 дек, 18:30" или "18 дек 2026, 18:30".
+     * Переводит дату из формата MySQL (Y-m-d H:i:s) в локализованный вид.
      */
     function format_ru_date(?string $rawDate, bool $withYear = false): string
     {
@@ -52,24 +52,9 @@ if (!function_exists('format_ru_date')) {
             return $rawDate;
         }
 
-        $months = [
-            1 => 'янв',
-            2 => 'фев',
-            3 => 'мар',
-            4 => 'апр',
-            5 => 'май',
-            6 => 'июн',
-            7 => 'июл',
-            8 => 'авг',
-            9 => 'сен',
-            10 => 'окт',
-            11 => 'ноя',
-            12 => 'дек',
-        ];
-
         $day = date('d', $timestamp);
         $monthNum = (int) date('n', $timestamp);
-        $month = $months[$monthNum] ?? date('m', $timestamp);
+        $month = t('month_' . $monthNum);
         $time = date('H:i', $timestamp);
 
         if ($withYear) {
@@ -96,24 +81,9 @@ if (!function_exists('format_ru_short_date')) {
             return $rawDate;
         }
 
-        $months = [
-            1 => 'янв',
-            2 => 'фев',
-            3 => 'мар',
-            4 => 'апр',
-            5 => 'май',
-            6 => 'июн',
-            7 => 'июл',
-            8 => 'авг',
-            9 => 'сен',
-            10 => 'окт',
-            11 => 'ноя',
-            12 => 'дек',
-        ];
-
         $day = date('d', $timestamp);
         $monthNum = (int) date('n', $timestamp);
-        $month = $months[$monthNum] ?? date('m', $timestamp);
+        $month = t('month_' . $monthNum);
 
         return $day . ' ' . $month;
     }
@@ -136,24 +106,9 @@ if (!function_exists('format_ru_day_month')) {
             return ['day' => '--', 'month' => '---'];
         }
 
-        $monthsUpper = [
-            1 => 'ЯНВ',
-            2 => 'ФЕВ',
-            3 => 'МАР',
-            4 => 'АПР',
-            5 => 'МАЙ',
-            6 => 'ИЮН',
-            7 => 'ИЮЛ',
-            8 => 'АВГ',
-            9 => 'СЕН',
-            10 => 'ОКТ',
-            11 => 'НОЯ',
-            12 => 'ДЕК',
-        ];
-
         $day = date('d', $timestamp);
         $monthNum = (int) date('n', $timestamp);
-        $month = $monthsUpper[$monthNum] ?? date('m', $timestamp);
+        $month = t('month_upper_' . $monthNum);
 
         return ['day' => $day, 'month' => $month];
     }
@@ -161,25 +116,33 @@ if (!function_exists('format_ru_day_month')) {
 
 if (!function_exists('format_seats_left')) {
     /**
-     * Подбирает правильное окончание слова "место" (1 место, 2 места, 5 мест).
+     * Возвращает локализованную строку оставшихся мест.
      */
     function format_seats_left(int $left): string
     {
         if ($left <= 0) {
-            return 'Мест нет';
+            return t('seats_none');
         }
 
-        $mod10 = $left % 10;
-        $mod100 = $left % 100;
+        if (current_lang() === 'ru') {
+            $mod10 = $left % 10;
+            $mod100 = $left % 100;
 
-        if ($mod10 === 1 && $mod100 !== 11) {
-            return 'Осталось ' . $left . ' место';
-        }
-        if ($mod10 >= 2 && $mod10 <= 4 && ($mod100 < 12 || $mod100 > 14)) {
-            return 'Осталось ' . $left . ' места';
+            if ($mod10 === 1 && $mod100 !== 11) {
+                return t('seats_left_one', ['count' => $left]);
+            }
+            if ($mod10 >= 2 && $mod10 <= 4 && ($mod100 < 12 || $mod100 > 14)) {
+                return t('seats_left_few', ['count' => $left]);
+            }
+
+            return t('seats_left_many', ['count' => $left]);
         }
 
-        return 'Осталось ' . $left . ' мест';
+        if ($left === 1) {
+            return t('seats_left_one', ['count' => $left]);
+        }
+
+        return t('seats_left_other', ['count' => $left]);
     }
 }
 
@@ -201,13 +164,27 @@ if (!function_exists('is_event_past')) {
 $isLoggedIn = is_array($currentUser ?? null);
 $isUserAdmin = $isLoggedIn && (($currentUser['role'] ?? '') === 'admin');
 $flashData = is_array($flash ?? null) ? $flash : null;
+$activeLang = current_lang();
+$languages = supported_languages();
 ?>
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="<?= e($activeLang) ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title><?= e((string) ($pageTitle ?? 'EventTracker')) ?></title>
+    <title><?= e((string) ($pageTitle ?? t('site_name'))) ?></title>
+    <script>
+        (function () {
+            var savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'light' || savedTheme === 'dark') {
+                document.documentElement.setAttribute('data-theme', savedTheme);
+            } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                document.documentElement.setAttribute('data-theme', 'dark');
+            } else {
+                document.documentElement.setAttribute('data-theme', 'light');
+            }
+        })();
+    </script>
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -221,24 +198,48 @@ $flashData = is_array($flash ?? null) ? $flash : null;
                     <path d="M16 2v4M8 2v4M3 10h18"/>
                 </svg>
             </span>
-            <span>EventTracker</span>
+            <span><?= e(t('site_name')) ?></span>
         </a>
 
-        <nav class="nav-links" aria-label="Основная навигация">
-            <a href="index.php?page=home" class="nav-link"<?= nav_current_attr('home') ?>>Главная</a>
-            <a href="index.php?page=events" class="nav-link"<?= nav_current_attr('events') ?>>Мероприятия</a>
+        <nav class="nav-links" aria-label="<?= e(t('nav_aria')) ?>">
+            <a href="index.php?page=home" class="nav-link"<?= nav_current_attr('home') ?>><?= e(t('nav_home')) ?></a>
+            <a href="index.php?page=events" class="nav-link"<?= nav_current_attr('events') ?>><?= e(t('nav_events')) ?></a>
             <?php if ($isLoggedIn): ?>
-                <a href="index.php?page=my_events" class="nav-link"<?= nav_current_attr('my_events') ?>>Мои записи</a>
+                <a href="index.php?page=my_events" class="nav-link"<?= nav_current_attr('my_events') ?>><?= e(t('nav_my_events')) ?></a>
             <?php endif; ?>
             <?php if ($isUserAdmin): ?>
-                <a href="index.php?page=admin" class="nav-link"<?= nav_current_attr('admin') ?>>Админ-панель</a>
+                <a href="index.php?page=admin" class="nav-link"<?= nav_current_attr('admin') ?>><?= e(t('nav_admin')) ?></a>
             <?php endif; ?>
         </nav>
 
         <div class="nav-actions">
+            <div class="nav-controls">
+                <select id="lang-switcher" class="lang-select" aria-label="<?= e(t('lang_label')) ?>">
+                    <?php foreach ($languages as $code => $label): ?>
+                        <option value="<?= e($code) ?>"<?= $activeLang === $code ? ' selected' : '' ?>><?= e($label) ?></option>
+                    <?php endforeach; ?>
+                </select>
+
+                <button
+                    type="button"
+                    id="theme-toggle"
+                    class="icon-btn"
+                    aria-label="<?= e(t('theme_toggle_label')) ?>"
+                    title="<?= e(t('theme_toggle_label')) ?>"
+                >
+                    <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="4"/>
+                        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+                    </svg>
+                    <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                    </svg>
+                </button>
+            </div>
+
             <?php if (!$isLoggedIn): ?>
-                <a href="index.php?page=login" class="btn btn--plain btn--sm hide-mobile"<?= nav_current_attr('login') ?>>Войти</a>
-                <a href="index.php?page=register" class="btn btn--prominent btn--sm"<?= nav_current_attr('register') ?>>Регистрация</a>
+                <a href="index.php?page=login" class="btn btn--plain btn--sm hide-mobile"<?= nav_current_attr('login') ?>><?= e(t('nav_login')) ?></a>
+                <a href="index.php?page=register" class="btn btn--prominent btn--sm"<?= nav_current_attr('register') ?>><?= e(t('nav_register')) ?></a>
             <?php else: ?>
                 <span class="user-pill">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -249,7 +250,7 @@ $flashData = is_array($flash ?? null) ? $flash : null;
                 </span>
 
                 <form action="index.php?page=logout" method="POST" class="logout-form">
-                    <button type="submit" class="btn btn--outline btn--sm">Выйти</button>
+                    <button type="submit" class="btn btn--outline btn--sm"><?= e(t('nav_logout')) ?></button>
                 </form>
             <?php endif; ?>
         </div>

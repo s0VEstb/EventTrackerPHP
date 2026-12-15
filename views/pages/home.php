@@ -8,17 +8,15 @@ $isLoggedIn = is_array($currentUser ?? null);
 <div class="page-enter">
     <section class="hero">
         <div class="hero-inner">
-            <span class="eyebrow">Университетская афиша</span>
-            <h1 class="t-large-title">Мероприятия, лекции и воркшопы в одном месте.</h1>
-            <p class="hero-subtitle">
-                Находите открытые события кампуса, бронируйте место в пару кликов и управляйте своими записями без лишних шагов.
-            </p>
+            <span class="eyebrow"><?= e(t('home_eyebrow')) ?></span>
+            <h1 class="t-large-title"><?= e(t('home_hero_title')) ?></h1>
+            <p class="hero-subtitle"><?= e(t('home_hero_subtitle')) ?></p>
             <div class="hero-actions">
-                <a href="index.php?page=events" class="btn btn--prominent">Смотреть каталог</a>
+                <a href="index.php?page=events" class="btn btn--prominent"><?= e(t('home_cta_catalog')) ?></a>
                 <?php if (!$isLoggedIn): ?>
-                    <a href="index.php?page=register" class="btn btn--outline">Создать аккаунт</a>
+                    <a href="index.php?page=register" class="btn btn--outline"><?= e(t('home_cta_register')) ?></a>
                 <?php else: ?>
-                    <a href="index.php?page=my_events" class="btn btn--outline">Мои записи</a>
+                    <a href="index.php?page=my_events" class="btn btn--outline"><?= e(t('home_cta_my_events')) ?></a>
                 <?php endif; ?>
             </div>
         </div>
@@ -27,10 +25,10 @@ $isLoggedIn = is_array($currentUser ?? null);
     <section aria-labelledby="upcoming-heading">
         <div class="section-header">
             <div>
-                <span class="eyebrow">Ближайшие даты</span>
-                <h2 id="upcoming-heading" class="t-title-2">Скоро состоятся</h2>
+                <span class="eyebrow"><?= e(t('home_upcoming_eyebrow')) ?></span>
+                <h2 id="upcoming-heading" class="t-title-2"><?= e(t('home_upcoming_title')) ?></h2>
             </div>
-            <a href="index.php?page=events" class="btn btn--plain">Все мероприятия →</a>
+            <a href="index.php?page=events" class="btn btn--plain"><?= e(t('home_all_events')) ?></a>
         </div>
 
         <?php if (empty($upcomingEvents)): ?>
@@ -41,15 +39,14 @@ $isLoggedIn = is_array($currentUser ?? null);
                         <path d="M16 2v4M8 2v4M3 10h18"/>
                     </svg>
                 </div>
-                <h3 class="t-title-3">Мероприятий пока нет</h3>
-                <p>Скоро здесь появятся ближайшие события. Загляните в общий каталог немного позже.</p>
-                <a href="index.php?page=events" class="btn btn--prominent">Открыть каталог</a>
+                <h3 class="t-title-3"><?= e(t('home_empty_title')) ?></h3>
+                <p><?= e(t('home_empty_desc')) ?></p>
+                <a href="index.php?page=events" class="btn btn--prominent"><?= e(t('home_empty_btn')) ?></a>
             </div>
         <?php else: ?>
             <div class="event-grid">
                 <?php foreach ($upcomingEvents as $event): ?>
                     <?php
-                    // Вычисляем счётчики мест и процент заполненности шкалы
                     $eventId = (int) ($event['id'] ?? 0);
                     $registered = (int) ($event['registered_count'] ?? 0);
                     $capacity = (int) ($event['capacity'] ?? 0);
@@ -101,7 +98,7 @@ $isLoggedIn = is_array($currentUser ?? null);
                                         <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
                                         <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
                                     </svg>
-                                    <?= $registered ?> / <?= $capacity ?> участников
+                                    <?= e(t('participants_count', ['registered' => $registered, 'capacity' => $capacity])) ?>
                                 </span>
                             </div>
 
@@ -111,13 +108,13 @@ $isLoggedIn = is_array($currentUser ?? null);
 
                             <div class="event-footer">
                                 <?php if ($isPast): ?>
-                                    <span class="badge badge--muted">Завершено</span>
+                                    <span class="badge badge--muted"><?= e(t('badge_finished')) ?></span>
                                 <?php elseif ($seatsLeft <= 0): ?>
-                                    <span class="badge badge--danger">Мест нет</span>
+                                    <span class="badge badge--danger"><?= e(t('seats_none')) ?></span>
                                 <?php else: ?>
                                     <span class="t-footnote"><?= e(format_seats_left($seatsLeft)) ?></span>
                                 <?php endif; ?>
-                                <a href="<?= e($detailsUrl) ?>" class="btn btn--tinted btn--sm">Подробнее</a>
+                                <a href="<?= e($detailsUrl) ?>" class="btn btn--tinted btn--sm"><?= e(t('btn_details')) ?></a>
                             </div>
                         </div>
                     </article>
