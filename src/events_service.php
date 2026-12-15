@@ -45,6 +45,10 @@ function get_events(PDO $pdo, array $filters = []): array
         $params[':category'] = $category;
     }
 
+    if (!empty($filters['upcoming_only'])) {
+        $conditions[] = 'e.event_date >= NOW()';
+    }
+
     $orderBy = match ((string) ($filters['sort'] ?? 'date_asc')) {
         'date_desc' => 'e.event_date DESC, e.id DESC',
         'title_asc' => 'e.title ASC, e.event_date ASC',
@@ -138,36 +142,37 @@ function validate_event_data(array $input): array
 
     $title = trim((string) ($input['title'] ?? ''));
     if ($len($title) < 3 || $len($title) > 180) {
-        $errors['title'] = 'Название должно содержать от 3 до 180 символов.';
+        $errors['title'] = t('val.event_title');
     }
 
     $category = trim((string) ($input['category'] ?? ''));
     if ($len($category) < 2 || $len($category) > 80) {
-        $errors['category'] = 'Категория должна содержать от 2 до 80 символов.';
+        $errors['category'] = t('val.event_category');
     }
 
     if (normalize_event_datetime((string) ($input['event_date'] ?? '')) === null) {
-        $errors['event_date'] = 'Укажите корректную дату и время проведения.';
+        $errors['event_date'] = t('val.event_date');
     }
 
     $location = trim((string) ($input['location'] ?? ''));
     if ($len($location) < 2 || $len($location) > 255) {
-        $errors['location'] = 'Место проведения должно содержать от 2 до 255 символов.';
+        $errors['location'] = t('val.event_location');
     }
 
     $organizer = trim((string) ($input['organizer_name'] ?? ''));
     if ($len($organizer) < 2 || $len($organizer) > 150) {
-        $errors['organizer_name'] = 'Организатор должен содержать от 2 до 150 символов.';
+        $errors['organizer_name'] = t('val.event_organizer');
     }
 
     $capacity = filter_var($input['capacity'] ?? null, FILTER_VALIDATE_INT);
-    if ($capacity === false || $capacity < 1 || $capacity > 100000) {
-        $errors['capacity'] = 'Укажите вместимость от 1 до 100 000 участников.';
+    // 0 means unlimited capacity (e.g. open-air events)
+    if ($capacity === false || $capacity < 0 || $capacity > 100000) {
+        $errors['capacity'] = t('val.event_capacity');
     }
 
     $description = trim((string) ($input['description'] ?? ''));
     if ($len($description) < 10) {
-        $errors['description'] = 'Описание должно содержать минимум 10 символов.';
+        $errors['description'] = t('val.event_desc');
     }
 
     return $errors;

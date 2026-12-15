@@ -3,60 +3,46 @@ declare(strict_types=1);
 
 $events = is_array($events ?? null) ? $events : [];
 
-$formatDateRu = static function (?string $raw): string {
-    if ($raw === null || $raw === '') {
-        return '';
-    }
-    $timestamp = strtotime($raw);
-    if ($timestamp === false) {
-        return $raw;
-    }
-    $months = [
-        1 => 'янв', 2 => 'фев', 3 => 'мар', 4 => 'апр',
-        5 => 'май', 6 => 'июн', 7 => 'июл', 8 => 'авг',
-        9 => 'сен', 10 => 'окт', 11 => 'ноя', 12 => 'дек',
-    ];
-    $day = date('d', $timestamp);
-    $month = $months[(int) date('n', $timestamp)] ?? date('m', $timestamp);
-    $year = date('Y', $timestamp);
-    $time = date('H:i', $timestamp);
-    return "{$day} {$month} {$year}, {$time}";
-};
-
 $totalEvents = count($events);
 $totalRegistered = 0;
 $totalCapacity = 0;
+$hasUnlimited = false;
 foreach ($events as $item) {
     $totalRegistered += (int) ($item['registered_count'] ?? 0);
-    $totalCapacity += (int) ($item['capacity'] ?? 0);
+    $cap = (int) ($item['capacity'] ?? 0);
+    if ($cap === 0) {
+        $hasUnlimited = true;
+    } else {
+        $totalCapacity += $cap;
+    }
 }
 ?>
 <section class="page-enter">
     <div class="section-header">
         <div>
-            <span class="eyebrow">Админ-панель</span>
-            <h1 class="t-title-1">Управление событиями</h1>
+            <span class="eyebrow"><?= e(t('admin.eyebrow')) ?></span>
+            <h1 class="t-title-1"><?= e(t('admin.title')) ?></h1>
         </div>
         <a href="index.php?page=admin_event_create" class="btn btn--prominent">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
                 <path d="M12 5v14M5 12h14"/>
             </svg>
-            Создать событие
+            <?= e(t('admin.create_btn')) ?>
         </a>
     </div>
 
     <div class="stats-row">
         <div class="stat-card">
             <div class="stat-card__value"><?= $totalEvents ?></div>
-            <div class="stat-card__label">Всего мероприятий</div>
+            <div class="stat-card__label"><?= e(t('admin.stat_total')) ?></div>
         </div>
         <div class="stat-card">
             <div class="stat-card__value"><?= $totalRegistered ?></div>
-            <div class="stat-card__label">Активных записей</div>
+            <div class="stat-card__label"><?= e(t('admin.stat_regs')) ?></div>
         </div>
         <div class="stat-card">
-            <div class="stat-card__value"><?= $totalCapacity ?></div>
-            <div class="stat-card__label">Суммарная вместимость</div>
+            <div class="stat-card__value"><?= $totalCapacity ?><?= $hasUnlimited ? ' + ∞' : '' ?></div>
+            <div class="stat-card__label"><?= e(t('admin.stat_cap')) ?></div>
         </div>
     </div>
 
@@ -68,9 +54,9 @@ foreach ($events as $item) {
                     <path d="M16 2v4M8 2v4M3 10h18"/>
                 </svg>
             </div>
-            <h2 class="t-title-3">Мероприятий пока нет</h2>
-            <p>Создайте первое событие, чтобы оно появилось в каталоге и стало доступно для записи.</p>
-            <a href="index.php?page=admin_event_create" class="btn btn--prominent">Создать событие</a>
+            <h2 class="t-title-3"><?= e(t('admin.empty_title')) ?></h2>
+            <p><?= e(t('admin.empty_text')) ?></p>
+            <a href="index.php?page=admin_event_create" class="btn btn--prominent"><?= e(t('admin.create_btn')) ?></a>
         </div>
     <?php else: ?>
         <div class="table-card">
@@ -78,20 +64,23 @@ foreach ($events as $item) {
                 <table class="data-table">
                     <thead>
                         <tr>
-                            <th>Событие</th>
-                            <th>Категория</th>
-                            <th>Дата</th>
-                            <th>Записи</th>
-                            <th style="text-align: right;">Действия</th>
+                            <th><?= e(t('admin.col_event')) ?></th>
+                            <th><?= e(t('admin.col_category')) ?></th>
+                            <th><?= e(t('admin.col_date')) ?></th>
+                            <th><?= e(t('admin.col_regs')) ?></th>
+                            <th style="text-align: right;"><?= e(t('admin.col_actions')) ?></th>
                         </tr>
                     </thead>
                     <tbody>
                         <?php foreach ($events as $event): ?>
                             <?php
+                            $event = localize_event($event);
                             $eventId = (int) ($event['id'] ?? 0);
                             $registeredCount = (int) ($event['registered_count'] ?? 0);
                             $capacity = (int) ($event['capacity'] ?? 0);
-                            $isFull = $capacity > 0 && $registeredCount >= $capacity;
+                            $isUnlimited = $capacity === 0;
+                            $isFull = !$isUnlimited && $registeredCount >= $capacity;
+                            $categoryRaw = (string) ($event['category'] ?? '');
                             ?>
                             <tr>
                                 <td>
@@ -105,11 +94,13 @@ foreach ($events as $item) {
                                     <?php endif; ?>
                                 </td>
                                 <td>
-                                    <span class="badge"><?= e((string) ($event['category'] ?? '')) ?></span>
+                                    <span class="badge"><?= e(translate_category($categoryRaw)) ?></span>
                                 </td>
-                                <td class="t-num"><?= e($formatDateRu((string) ($event['event_date'] ?? ''))) ?></td>
+                                <td class="t-num"><?= e(format_event_date((string) ($event['event_date'] ?? ''), true)) ?></td>
                                 <td class="t-num">
-                                    <?php if ($isFull): ?>
+                                    <?php if ($isUnlimited): ?>
+                                        <span class="badge badge--success"><?= $registeredCount ?> / ∞</span>
+                                    <?php elseif ($isFull): ?>
                                         <span class="badge badge--danger"><?= $registeredCount ?> / <?= $capacity ?></span>
                                     <?php else: ?>
                                         <?= $registeredCount ?> / <?= $capacity ?>
@@ -117,11 +108,11 @@ foreach ($events as $item) {
                                 </td>
                                 <td>
                                     <div class="table-actions">
-                                        <a href="index.php?page=admin_registrations&amp;id=<?= $eventId ?>" class="btn btn--tinted btn--sm">Участники</a>
-                                        <a href="index.php?page=admin_event_edit&amp;id=<?= $eventId ?>" class="btn btn--outline btn--sm">Редактировать</a>
-                                        <form action="index.php?page=admin_event_delete" method="POST" onsubmit="return confirm('Удалить событие?')">
+                                        <a href="index.php?page=admin_registrations&amp;id=<?= $eventId ?>" class="btn btn--tinted btn--sm"><?= e(t('admin.btn_participants')) ?></a>
+                                        <a href="index.php?page=admin_event_edit&amp;id=<?= $eventId ?>" class="btn btn--outline btn--sm"><?= e(t('admin.btn_edit')) ?></a>
+                                        <form action="index.php?page=admin_event_delete" method="POST" onsubmit="return confirm('<?= e(t('admin.confirm_delete')) ?>')">
                                             <input type="hidden" name="event_id" value="<?= $eventId ?>">
-                                            <button type="submit" class="btn btn--destructive-ghost btn--sm">Удалить</button>
+                                            <button type="submit" class="btn btn--destructive-ghost btn--sm"><?= e(t('admin.btn_delete')) ?></button>
                                         </form>
                                     </div>
                                 </td>

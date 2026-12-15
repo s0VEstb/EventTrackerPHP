@@ -1,0 +1,8 @@
+<svg viewBox="0 0 960 540" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="960" height="540" fill="#F5F5F7"/>
+  <rect x="140" y="106" width="240" height="230" rx="22" stroke="#111111" stroke-width="2.5"/>
+  <rect x="360" y="136" width="240" height="200" rx="22" fill="#FFFFFF" stroke="#111111" stroke-width="2.5"/>
+  <rect x="580" y="166" width="240" height="170" rx="22" fill="#111111"/>
+  <text x="84" y="418" fill="#111111" font-family="-apple-system, 'Segoe UI', sans-serif" font-size="22" font-weight="600" letter-spacing="3">CAREER FORUM / 2027</text>
+  <text x="84" y="454" fill="#111111" fill-opacity="0.55" font-family="-apple-system, 'Segoe UI', sans-serif" font-size="16" font-weight="500" letter-spacing="1">MOCK INTERVIEWS · INTERNSHIPS</text>
+</svg>

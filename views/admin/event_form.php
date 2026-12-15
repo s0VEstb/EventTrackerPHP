@@ -30,13 +30,13 @@ $fieldClass = static function (string $base, string $key) use ($errors): string 
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M15 18l-6-6 6-6"/>
         </svg>
-        Назад в админ-панель
+        <?= e(t('form.back')) ?>
     </a>
 
     <div class="form-card">
-        <span class="eyebrow"><?= $isEdit ? 'Редактирование' : 'Новое мероприятие' ?></span>
+        <span class="eyebrow"><?= e(t($isEdit ? 'form.eyebrow_edit' : 'form.eyebrow_create')) ?></span>
         <h1 class="t-title-1" style="margin-bottom: var(--space-5);">
-            <?= $isEdit ? 'Редактировать событие' : 'Создать событие' ?>
+            <?= e(t($isEdit ? 'form.title_edit' : 'form.title_create')) ?>
         </h1>
 
         <?php if (!empty($errors)): ?>
@@ -46,7 +46,7 @@ $fieldClass = static function (string $base, string $key) use ($errors): string 
                         <circle cx="12" cy="12" r="9"/>
                         <path d="M12 8v5M12 16.5h.01"/>
                     </svg>
-                    Проверьте заполнение формы
+                    <?= e(t('form.err_title')) ?>
                 </div>
                 <ul>
                     <?php foreach ($errors as $errorMessage): ?>
@@ -58,14 +58,14 @@ $fieldClass = static function (string $base, string $key) use ($errors): string 
 
         <form action="<?= e($actionUrl) ?>" method="POST" enctype="multipart/form-data" class="form-grid">
             <div class="form-group">
-                <label for="ev-title" class="field-label">Название мероприятия</label>
+                <label for="ev-title" class="field-label"><?= e(t('form.name')) ?></label>
                 <input
                     id="ev-title"
                     type="text"
                     name="title"
                     class="<?= $fieldClass('field', 'title') ?>"
                     maxlength="180"
-                    placeholder="Например: Воркшоп по PHP 8 и PDO"
+                    placeholder="<?= e(t('form.name_ph')) ?>"
                     value="<?= e((string) ($event['title'] ?? '')) ?>"
                     <?= isset($errors['title']) ? 'aria-invalid="true"' : '' ?>
                     required
@@ -77,7 +77,7 @@ $fieldClass = static function (string $base, string $key) use ($errors): string 
 
             <div class="form-row-2">
                 <div class="form-group">
-                    <label for="ev-category" class="field-label">Категория</label>
+                    <label for="ev-category" class="field-label"><?= e(t('form.category')) ?></label>
                     <input
                         id="ev-category"
                         type="text"
@@ -85,7 +85,7 @@ $fieldClass = static function (string $base, string $key) use ($errors): string 
                         class="<?= $fieldClass('field', 'category') ?>"
                         maxlength="80"
                         list="event-categories"
-                        placeholder="Разработка, Дизайн, Хакатон..."
+                        placeholder="<?= e(t('form.category_ph')) ?>"
                         value="<?= e((string) ($event['category'] ?? '')) ?>"
                         <?= isset($errors['category']) ? 'aria-invalid="true"' : '' ?>
                         required
@@ -104,7 +104,7 @@ $fieldClass = static function (string $base, string $key) use ($errors): string 
                 </div>
 
                 <div class="form-group">
-                    <label for="ev-date" class="field-label">Дата и время</label>
+                    <label for="ev-date" class="field-label"><?= e(t('form.date')) ?></label>
                     <input
                         id="ev-date"
                         type="datetime-local"
@@ -122,14 +122,14 @@ $fieldClass = static function (string $base, string $key) use ($errors): string 
 
             <div class="form-row-2">
                 <div class="form-group">
-                    <label for="ev-location" class="field-label">Место проведения</label>
+                    <label for="ev-location" class="field-label"><?= e(t('form.location')) ?></label>
                     <input
                         id="ev-location"
                         type="text"
                         name="location"
                         class="<?= $fieldClass('field', 'location') ?>"
                         maxlength="255"
-                        placeholder="Аудитория 304, Главный корпус"
+                        placeholder="<?= e(t('form.location_ph')) ?>"
                         value="<?= e((string) ($event['location'] ?? '')) ?>"
                         <?= isset($errors['location']) ? 'aria-invalid="true"' : '' ?>
                         required
@@ -140,14 +140,14 @@ $fieldClass = static function (string $base, string $key) use ($errors): string 
                 </div>
 
                 <div class="form-group">
-                    <label for="ev-organizer" class="field-label">Организатор</label>
+                    <label for="ev-organizer" class="field-label"><?= e(t('form.organizer')) ?></label>
                     <input
                         id="ev-organizer"
                         type="text"
                         name="organizer_name"
                         class="<?= $fieldClass('field', 'organizer_name') ?>"
                         maxlength="150"
-                        placeholder="Кафедра ПИ / Студклуб"
+                        placeholder="<?= e(t('form.organizer_ph')) ?>"
                         value="<?= e((string) ($event['organizer_name'] ?? '')) ?>"
                         <?= isset($errors['organizer_name']) ? 'aria-invalid="true"' : '' ?>
                         required
@@ -158,31 +158,32 @@ $fieldClass = static function (string $base, string $key) use ($errors): string 
                 </div>
             </div>
 
-            <div class="form-group" style="max-width: 240px;">
-                <label for="ev-capacity" class="field-label">Лимит участников</label>
+            <div class="form-group" style="max-width: 320px;">
+                <label for="ev-capacity" class="field-label"><?= e(t('form.capacity')) ?></label>
                 <input
                     id="ev-capacity"
                     type="number"
                     name="capacity"
                     class="<?= $fieldClass('field', 'capacity') ?>"
-                    min="1"
+                    min="0"
                     max="100000"
                     value="<?= e($capacityValue) ?>"
                     <?= isset($errors['capacity']) ? 'aria-invalid="true"' : '' ?>
                     required
                 >
+                <p class="field-hint" style="margin: 4px 0 0;"><?= e(t('form.capacity_hint')) ?></p>
                 <?php if (isset($errors['capacity'])): ?>
                     <span class="field-error"><?= e((string) $errors['capacity']) ?></span>
                 <?php endif; ?>
             </div>
 
             <div class="form-group">
-                <label for="ev-description" class="field-label">Описание</label>
+                <label for="ev-description" class="field-label"><?= e(t('form.description')) ?></label>
                 <textarea
                     id="ev-description"
                     name="description"
                     class="<?= $fieldClass('textarea-field', 'description') ?>"
-                    placeholder="Программа, спикеры и что взять с собой..."
+                    placeholder="<?= e(t('form.description_ph')) ?>"
                     <?= isset($errors['description']) ? 'aria-invalid="true"' : '' ?>
                     required
                 ><?= e((string) ($event['description'] ?? '')) ?></textarea>
@@ -192,20 +193,20 @@ $fieldClass = static function (string $base, string $key) use ($errors): string 
             </div>
 
             <div class="form-group">
-                <label for="ev-image" class="field-label">Постер мероприятия (необязательно)</label>
+                <label for="ev-image" class="field-label"><?= e(t('form.poster')) ?></label>
 
                 <?php if ($isEdit && !empty($event['image_path'])): ?>
                     <div class="current-poster">
                         <div class="current-poster__thumb">
                             <img
                                 src="<?= e((string) $event['image_path']) ?>"
-                                alt="Текущий постер мероприятия"
+                                alt="<?= e(t('form.poster_alt')) ?>"
                                 style="width: 100%; height: 100%; object-fit: cover;"
                             >
                         </div>
                         <div>
-                            <div class="cell-primary">Текущий постер загружен</div>
-                            <div class="cell-sub">Оставьте поле ниже пустым, чтобы сохранить его.</div>
+                            <div class="cell-primary"><?= e(t('form.poster_loaded')) ?></div>
+                            <div class="cell-sub"><?= e(t('form.poster_keep')) ?></div>
                         </div>
                     </div>
                 <?php endif; ?>
@@ -218,7 +219,7 @@ $fieldClass = static function (string $base, string $key) use ($errors): string 
                         accept="image/jpeg,image/png,image/webp"
                         <?= isset($errors['image']) ? 'aria-invalid="true"' : '' ?>
                     >
-                    <p class="field-hint" style="margin: 6px 0 0;">Форматы: JPG, PNG, WebP · до 2 МБ</p>
+                    <p class="field-hint" style="margin: 6px 0 0;"><?= e(t('form.poster_hint')) ?></p>
                 </div>
                 <?php if (isset($errors['image'])): ?>
                     <span class="field-error"><?= e((string) $errors['image']) ?></span>
@@ -227,9 +228,9 @@ $fieldClass = static function (string $base, string $key) use ($errors): string 
 
             <div class="form-actions">
                 <button type="submit" class="btn btn--prominent">
-                    <?= $isEdit ? 'Сохранить изменения' : 'Опубликовать событие' ?>
+                    <?= e(t($isEdit ? 'form.submit_edit' : 'form.submit_create')) ?>
                 </button>
-                <a href="index.php?page=admin" class="btn btn--outline">Отмена</a>
+                <a href="index.php?page=admin" class="btn btn--outline"><?= e(t('form.cancel')) ?></a>
             </div>
         </form>
     </div>

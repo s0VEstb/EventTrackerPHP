@@ -1,0 +1,8 @@
+<svg viewBox="0 0 960 540" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="960" height="540" fill="#111111"/>
+  <line x1="84" y1="240" x2="876" y2="240" stroke="rgba(255,255,255,0.28)" stroke-width="2"/>
+  <circle cx="480" cy="240" r="128" stroke="#FFFFFF" stroke-width="2.5"/>
+  <circle cx="480" cy="240" r="34" fill="#FFFFFF"/>
+  <text x="84" y="424" fill="#FFFFFF" font-family="-apple-system, 'Segoe UI', sans-serif" font-size="22" font-weight="600" letter-spacing="3">PRODUCT DESIGN / PORTFOLIO</text>
+  <text x="84" y="460" fill="#FFFFFF" fill-opacity="0.6" font-family="-apple-system, 'Segoe UI', sans-serif" font-size="16" font-weight="500" letter-spacing="1">SYSTEMS · RESPONSIVE GRIDS</text>
+</svg>

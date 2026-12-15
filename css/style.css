@@ -1599,3 +1599,37 @@ img, svg {
     --separator: rgba(255, 255, 255, 0.30);
   }
 }
+
+/* Language switcher */
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--radius-pill);
+  background: var(--fill-2);
+  border: 1px solid var(--separator);
+}
+
+.lang-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 0 8px;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-caption);
+  font-weight: 600;
+  color: var(--label-2);
+  transition: color var(--dur-fast) ease, background var(--dur-fast) ease;
+}
+
+.lang-link:hover {
+  color: var(--label);
+}
+
+.lang-link[aria-current="true"] {
+  background: var(--accent-fill);
+  color: var(--on-accent);
+}

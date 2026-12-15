@@ -1,0 +1,8 @@
+<svg viewBox="0 0 960 540" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="960" height="540" fill="#F5F5F7"/>
+  <path d="M84 136H340M84 180H280" stroke="#111111" stroke-width="3" stroke-linecap="round"/>
+  <path d="M700 120L810 165V265C810 340 756 392 700 416C644 392 590 340 590 265V165L700 120Z" stroke="#111111" stroke-width="3"/>
+  <path d="M664 268L690 294L742 238" stroke="#111111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="84" y="392" fill="#111111" font-family="-apple-system, 'Segoe UI', sans-serif" font-size="22" font-weight="600" letter-spacing="3">PHP SECURITY / MEETUP</text>
+  <text x="84" y="428" fill="#111111" fill-opacity="0.55" font-family="-apple-system, 'Segoe UI', sans-serif" font-size="16" font-weight="500" letter-spacing="1">PDO · XSS · AUTHENTICATION</text>
+</svg>

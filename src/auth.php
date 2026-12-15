@@ -33,7 +33,7 @@ function require_auth(): void
         return;
     }
 
-    set_flash('error', 'Войдите в аккаунт для продолжения.');
+    set_flash('error', t('flash.require_auth'));
     redirect('login');
 }
 
@@ -43,7 +43,7 @@ function require_admin(): void
         return;
     }
 
-    set_flash('error', 'Доступ разрешён только администраторам.');
+    set_flash('error', t('flash.require_admin'));
     redirect('home');
 }
 
@@ -60,14 +60,14 @@ function register_user(PDO $pdo, string $fullName, string $email, string $passwo
 
     $nameLen = function_exists('mb_strlen') ? mb_strlen($fullName, 'UTF-8') : strlen($fullName);
     if ($nameLen < 2 || $nameLen > 120) {
-        $errors['full_name'] = 'Имя должно содержать от 2 до 120 символов.';
+        $errors['full_name'] = t('val.full_name');
     }
     if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 150) {
-        $errors['email'] = 'Введите корректный email (до 150 символов).';
+        $errors['email'] = t('val.email');
     }
     $passLen = function_exists('mb_strlen') ? mb_strlen($password, 'UTF-8') : strlen($password);
     if ($passLen < 6) {
-        $errors['password'] = 'Пароль должен содержать минимум 6 символов.';
+        $errors['password'] = t('val.password_min');
     }
     if ($errors !== []) {
         return ['ok' => false, 'errors' => $errors];
@@ -76,7 +76,7 @@ function register_user(PDO $pdo, string $fullName, string $email, string $passwo
     $checkStmt = $pdo->prepare('SELECT id FROM users WHERE email = :email LIMIT 1');
     $checkStmt->execute([':email' => $email]);
     if ($checkStmt->fetchColumn() !== false) {
-        return ['ok' => false, 'errors' => ['email' => 'Пользователь с таким email уже зарегистрирован.']];
+        return ['ok' => false, 'errors' => ['email' => t('val.email_taken')]];
     }
 
     $passwordHash = password_hash($password, PASSWORD_DEFAULT);
@@ -92,7 +92,7 @@ function register_user(PDO $pdo, string $fullName, string $email, string $passwo
         ]);
     } catch (PDOException $e) {
         if ($e->getCode() === '23000') {
-            return ['ok' => false, 'errors' => ['email' => 'Пользователь с таким email уже зарегистрирован.']];
+            return ['ok' => false, 'errors' => ['email' => t('val.email_taken')]];
         }
         throw $e;
     }
@@ -109,7 +109,7 @@ function login_user(PDO $pdo, string $email, string $password): array
 {
     $email = strtolower(trim($email));
     if ($email === '' || $password === '') {
-        return ['ok' => false, 'error' => 'Введите email и пароль.'];
+        return ['ok' => false, 'error' => t('val.login_empty')];
     }
 
     $stmt = $pdo->prepare('SELECT id, full_name, email, password_hash, role FROM users WHERE email = :email LIMIT 1');
@@ -117,7 +117,7 @@ function login_user(PDO $pdo, string $email, string $password): array
     $user = $stmt->fetch();
 
     if ($user === false || !password_verify($password, (string) $user['password_hash'])) {
-        return ['ok' => false, 'error' => 'Неверный email или пароль.'];
+        return ['ok' => false, 'error' => t('val.login_invalid')];
     }
 
     session_regenerate_id(true);
