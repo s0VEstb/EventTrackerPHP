@@ -127,18 +127,33 @@ function get_user_registrations(PDO $pdo, int $userId): array
 }
 
 /**
- * Returns participants registered for a specific event.
+ * Returns participants registered for a specific event with optional search and sorting.
  */
-function get_event_registrations(PDO $pdo, int $eventId): array
+function get_event_registrations(PDO $pdo, int $eventId, array $filters = []): array
 {
-    $stmt = $pdo->prepare(
-        'SELECT u.id, u.full_name, u.email, r.registered_at
-         FROM registrations r
-         INNER JOIN users u ON u.id = r.user_id
-         WHERE r.event_id = :event_id
-         ORDER BY r.registered_at DESC, r.id DESC'
-    );
-    $stmt->execute([':event_id' => $eventId]);
+    $sql = 'SELECT u.id, u.full_name, u.email, r.registered_at
+            FROM registrations r
+            INNER JOIN users u ON u.id = r.user_id
+            WHERE r.event_id = :event_id';
+    $params = [':event_id' => $eventId];
+
+    $q = trim((string) ($filters['q'] ?? ''));
+    if ($q !== '') {
+        $like = '%' . $q . '%';
+        $sql .= ' AND (u.full_name LIKE :q_name OR u.email LIKE :q_email)';
+        $params[':q_name'] = $like;
+        $params[':q_email'] = $like;
+    }
+
+    $orderBy = match ((string) ($filters['sort'] ?? 'newest')) {
+        'oldest' => 'r.registered_at ASC, r.id ASC',
+        'name_asc' => 'u.full_name ASC, r.id DESC',
+        default => 'r.registered_at DESC, r.id DESC',
+    };
+    $sql .= ' ORDER BY ' . $orderBy;
+
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute($params);
 
     return $stmt->fetchAll();
 }

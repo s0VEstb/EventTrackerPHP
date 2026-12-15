@@ -264,9 +264,18 @@ function dispatch(PDO $pdo, string $page): void
 
         case 'admin':
             require_admin();
+            $filters = [
+                'q' => trim((string) ($_GET['q'] ?? '')),
+                'category' => trim((string) ($_GET['category'] ?? '')),
+                'status' => trim((string) ($_GET['status'] ?? '')),
+                'availability' => trim((string) ($_GET['availability'] ?? '')),
+                'sort' => trim((string) ($_GET['sort'] ?? 'date_asc')),
+            ];
             render_view('admin/dashboard.php', [
                 'pageTitle' => 'Админ-панель — EventTracker',
-                'events' => get_events($pdo, ['sort' => 'date_asc']),
+                'events' => get_events($pdo, $filters),
+                'categories' => get_event_categories($pdo),
+                'filters' => $filters,
             ]);
             return;
 
@@ -286,10 +295,15 @@ function dispatch(PDO $pdo, string $page): void
                 set_flash('error', 'Мероприятие не найдено.');
                 redirect('admin');
             }
+            $filters = [
+                'q' => trim((string) ($_GET['q'] ?? '')),
+                'sort' => trim((string) ($_GET['sort'] ?? 'newest')),
+            ];
             render_view('admin/registrations.php', [
                 'pageTitle' => 'Участники: ' . $event['title'] . ' — EventTracker',
                 'event' => $event,
-                'registrations' => get_event_registrations($pdo, $id),
+                'registrations' => get_event_registrations($pdo, $id, $filters),
+                'filters' => $filters,
             ]);
             return;
 

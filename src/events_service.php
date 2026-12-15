@@ -33,10 +33,11 @@ function get_events(PDO $pdo, array $filters = []): array
     $q = trim((string) ($filters['q'] ?? ''));
     if ($q !== '') {
         $like = '%' . $q . '%';
-        $conditions[] = '(e.title LIKE :q_title OR e.location LIKE :q_location OR e.description LIKE :q_desc)';
+        $conditions[] = '(e.title LIKE :q_title OR e.location LIKE :q_location OR e.description LIKE :q_desc OR e.organizer_name LIKE :q_org)';
         $params[':q_title'] = $like;
         $params[':q_location'] = $like;
         $params[':q_desc'] = $like;
+        $params[':q_org'] = $like;
     }
 
     $category = trim((string) ($filters['category'] ?? ''));
@@ -45,14 +46,25 @@ function get_events(PDO $pdo, array $filters = []): array
         $params[':category'] = $category;
     }
 
-    if (!empty($filters['upcoming_only'])) {
+    $status = (string) ($filters['status'] ?? '');
+    if (!empty($filters['upcoming_only']) || $status === 'upcoming') {
         $conditions[] = 'e.event_date >= :now';
         $params[':now'] = date('Y-m-d H:i:s');
+    } elseif ($status === 'past') {
+        $conditions[] = 'e.event_date < :now';
+        $params[':now'] = date('Y-m-d H:i:s');
     }
+
+    $having = match ((string) ($filters['availability'] ?? '')) {
+        'available' => ' HAVING COUNT(r.id) < e.capacity',
+        'full' => ' HAVING COUNT(r.id) >= e.capacity',
+        default => '',
+    };
 
     $orderBy = match ((string) ($filters['sort'] ?? 'date_asc')) {
         'date_desc' => 'e.event_date DESC, e.id DESC',
         'title_asc' => 'e.title ASC, e.event_date ASC',
+        'popular_desc' => 'registered_count DESC, e.event_date ASC',
         default => 'e.event_date ASC, e.id ASC',
     };
 
@@ -62,7 +74,7 @@ function get_events(PDO $pdo, array $filters = []): array
     if ($conditions !== []) {
         $sql .= ' WHERE ' . implode(' AND ', $conditions);
     }
-    $sql .= ' GROUP BY e.id ORDER BY ' . $orderBy;
+    $sql .= ' GROUP BY e.id' . $having . ' ORDER BY ' . $orderBy;
 
     $limit = isset($filters['limit']) ? (int) $filters['limit'] : null;
     if ($limit !== null && $limit > 0) {

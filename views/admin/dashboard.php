@@ -2,6 +2,20 @@
 declare(strict_types=1);
 
 $events = is_array($events ?? null) ? $events : [];
+$categories = is_array($categories ?? null) ? $categories : [];
+$filters = is_array($filters ?? null) ? $filters : [];
+
+$currentQ = (string) ($filters['q'] ?? '');
+$currentCategory = (string) ($filters['category'] ?? '');
+$currentStatus = (string) ($filters['status'] ?? '');
+$currentAvailability = (string) ($filters['availability'] ?? '');
+$currentSort = (string) ($filters['sort'] ?? 'date_asc');
+
+$hasActiveFilters = $currentQ !== ''
+    || $currentCategory !== ''
+    || $currentStatus !== ''
+    || $currentAvailability !== ''
+    || $currentSort !== 'date_asc';
 
 $formatDateRu = static function (?string $raw): string {
     if ($raw === null || $raw === '') {
@@ -48,7 +62,7 @@ foreach ($events as $item) {
     <div class="stats-row">
         <div class="stat-card">
             <div class="stat-card__value"><?= $totalEvents ?></div>
-            <div class="stat-card__label">Всего мероприятий</div>
+            <div class="stat-card__label"><?= $hasActiveFilters ? 'Найдено мероприятий' : 'Всего мероприятий' ?></div>
         </div>
         <div class="stat-card">
             <div class="stat-card__value"><?= $totalRegistered ?></div>
@@ -60,6 +74,69 @@ foreach ($events as $item) {
         </div>
     </div>
 
+    <form action="index.php" method="GET" class="filter-bar" role="search" aria-label="Фильтрация событий в админ-панели">
+        <input type="hidden" name="page" value="admin">
+        <div class="filter-grid filter-grid--admin">
+            <div class="form-group">
+                <label for="admin-filter-q" class="field-label">Поиск</label>
+                <input
+                    id="admin-filter-q"
+                    type="search"
+                    name="q"
+                    class="field"
+                    placeholder="Название, место или организатор..."
+                    value="<?= e($currentQ) ?>"
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="admin-filter-category" class="field-label">Категория</label>
+                <select id="admin-filter-category" name="category" class="select-field">
+                    <option value="">Все категории</option>
+                    <?php foreach ($categories as $cat): ?>
+                        <?php $catStr = (string) $cat; ?>
+                        <option value="<?= e($catStr) ?>"<?= $currentCategory === $catStr ? ' selected' : '' ?>>
+                            <?= e($catStr) ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="admin-filter-status" class="field-label">Статус</label>
+                <select id="admin-filter-status" name="status" class="select-field">
+                    <option value=""<?= $currentStatus === '' ? ' selected' : '' ?>>Все события</option>
+                    <option value="upcoming"<?= $currentStatus === 'upcoming' ? ' selected' : '' ?>>Предстоящие</option>
+                    <option value="past"<?= $currentStatus === 'past' ? ' selected' : '' ?>>Прошедшие</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="admin-filter-availability" class="field-label">Места</label>
+                <select id="admin-filter-availability" name="availability" class="select-field">
+                    <option value=""<?= $currentAvailability === '' ? ' selected' : '' ?>>Любая заполненность</option>
+                    <option value="available"<?= $currentAvailability === 'available' ? ' selected' : '' ?>>Есть свободные</option>
+                    <option value="full"<?= $currentAvailability === 'full' ? ' selected' : '' ?>>Мест нет (заполнены)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="admin-filter-sort" class="field-label">Сортировка</label>
+                <select id="admin-filter-sort" name="sort" class="select-field">
+                    <option value="date_asc"<?= $currentSort === 'date_asc' ? ' selected' : '' ?>>Сначала ближайшие</option>
+                    <option value="date_desc"<?= $currentSort === 'date_desc' ? ' selected' : '' ?>>Сначала поздние</option>
+                    <option value="popular_desc"<?= $currentSort === 'popular_desc' ? ' selected' : '' ?>>Больше участников</option>
+                    <option value="title_asc"<?= $currentSort === 'title_asc' ? ' selected' : '' ?>>По названию (А–Я)</option>
+                </select>
+            </div>
+
+            <div class="filter-actions">
+                <button type="submit" class="btn btn--prominent">Применить</button>
+                <a href="index.php?page=admin" class="btn btn--outline">Сбросить</a>
+            </div>
+        </div>
+    </form>
+
     <?php if (empty($events)): ?>
         <div class="empty-state">
             <div class="empty-icon" aria-hidden="true">
@@ -68,9 +145,15 @@ foreach ($events as $item) {
                     <path d="M16 2v4M8 2v4M3 10h18"/>
                 </svg>
             </div>
-            <h2 class="t-title-3">Мероприятий пока нет</h2>
-            <p>Создайте первое событие, чтобы оно появилось в каталоге и стало доступно для записи.</p>
-            <a href="index.php?page=admin_event_create" class="btn btn--prominent">Создать событие</a>
+            <?php if ($hasActiveFilters): ?>
+                <h2 class="t-title-3">События не найдены</h2>
+                <p>По выбранным фильтрам мероприятий нет. Попробуйте изменить условия поиска или сбросить их.</p>
+                <a href="index.php?page=admin" class="btn btn--prominent">Сбросить фильтры</a>
+            <?php else: ?>
+                <h2 class="t-title-3">Мероприятий пока нет</h2>
+                <p>Создайте первое событие, чтобы оно появилось в каталоге и стало доступно для записи.</p>
+                <a href="index.php?page=admin_event_create" class="btn btn--prominent">Создать событие</a>
+            <?php endif; ?>
         </div>
     <?php else: ?>
         <div class="table-card">
@@ -92,6 +175,7 @@ foreach ($events as $item) {
                             $registeredCount = (int) ($event['registered_count'] ?? 0);
                             $capacity = (int) ($event['capacity'] ?? 0);
                             $isFull = $capacity > 0 && $registeredCount >= $capacity;
+                            $isPast = function_exists('is_event_past') && is_event_past((string) ($event['event_date'] ?? ''));
                             ?>
                             <tr>
                                 <td>
@@ -107,7 +191,12 @@ foreach ($events as $item) {
                                 <td>
                                     <span class="badge"><?= e((string) ($event['category'] ?? '')) ?></span>
                                 </td>
-                                <td class="t-num"><?= e($formatDateRu((string) ($event['event_date'] ?? ''))) ?></td>
+                                <td class="t-num">
+                                    <?= e($formatDateRu((string) ($event['event_date'] ?? ''))) ?>
+                                    <?php if ($isPast): ?>
+                                        <span class="badge badge--muted" style="margin-left: 6px;">Завершено</span>
+                                    <?php endif; ?>
+                                </td>
                                 <td class="t-num">
                                     <?php if ($isFull): ?>
                                         <span class="badge badge--danger"><?= $registeredCount ?> / <?= $capacity ?></span>
