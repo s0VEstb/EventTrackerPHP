@@ -11,6 +11,7 @@ $registered = (int) ($event['registered_count'] ?? 0);
 $capacity = (int) ($event['capacity'] ?? 0);
 $seatsLeft = max(0, $capacity - $registered);
 $isFull = $seatsLeft <= 0;
+$isPast = is_event_past((string) ($event['event_date'] ?? ''));
 $imagePath = trim((string) ($event['image_path'] ?? ''));
 ?>
 <section class="page-enter">
@@ -67,7 +68,23 @@ $imagePath = trim((string) ($event['image_path'] ?? ''));
             </div>
 
             <div class="card">
-                <?php if (!$isLoggedIn): ?>
+                <?php if ($isPast && $isLoggedIn && $isRegistered): ?>
+                    <span class="status-pill status-pill--registered">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M5 13l4 4L19 7"/>
+                        </svg>
+                        Вы участвовали в этом событии
+                    </span>
+                    <p class="t-subhead" style="margin-bottom: var(--space-4);">Мероприятие уже прошло, изменение записи недоступно.</p>
+                    <button type="button" class="btn btn--tinted btn--block" disabled>Мероприятие завершено</button>
+
+                <?php elseif ($isPast): ?>
+                    <span class="badge badge--muted" style="margin-bottom: var(--space-3);">Мероприятие завершено</span>
+                    <h2 class="t-title-3" style="margin-bottom: 6px;">Регистрация закрыта</h2>
+                    <p class="t-subhead" style="margin-bottom: var(--space-4);">Это событие уже прошло, запись на него недоступна.</p>
+                    <button type="button" class="btn btn--tinted btn--block" disabled>Мероприятие завершено</button>
+
+                <?php elseif (!$isLoggedIn): ?>
                     <?php if ($isFull): ?>
                         <span class="status-pill status-pill--full">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

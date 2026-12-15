@@ -60,6 +60,7 @@ $isLoggedIn = is_array($currentUser ?? null);
                     }
                     $imagePath = trim((string) ($event['image_path'] ?? ''));
                     $detailsUrl = 'index.php?page=event_details&id=' . $eventId;
+                    $isPast = is_event_past((string) ($event['event_date'] ?? ''));
                     ?>
                     <article class="event-card">
                         <?php if ($imagePath !== ''): ?>
@@ -109,7 +110,9 @@ $isLoggedIn = is_array($currentUser ?? null);
                             </div>
 
                             <div class="event-footer">
-                                <?php if ($seatsLeft <= 0): ?>
+                                <?php if ($isPast): ?>
+                                    <span class="badge badge--muted">Завершено</span>
+                                <?php elseif ($seatsLeft <= 0): ?>
                                     <span class="badge badge--danger">Мест нет</span>
                                 <?php else: ?>
                                     <span class="t-footnote"><?= e(format_seats_left($seatsLeft)) ?></span>

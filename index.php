@@ -213,7 +213,7 @@ function dispatch(PDO $pdo, string $page): void
         case 'home':
             render_view('pages/home.php', [
                 'pageTitle' => 'Главная — EventTracker',
-                'upcomingEvents' => get_events($pdo, ['limit' => 6]),
+                'upcomingEvents' => get_events($pdo, ['upcoming_only' => true, 'limit' => 6]),
             ]);
             return;
 

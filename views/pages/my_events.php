@@ -34,6 +34,7 @@ $myEvents = is_array($myEvents ?? null) ? $myEvents : [];
                 $detailsUrl = 'index.php?page=event_details&id=' . $eventId;
                 $timeStamp = strtotime((string) ($event['event_date'] ?? ''));
                 $timeOnly = $timeStamp !== false ? date('H:i', $timeStamp) : '';
+                $isPast = is_event_past((string) ($event['event_date'] ?? ''));
                 ?>
                 <div class="ticket-row">
                     <div class="ticket-main">
@@ -60,10 +61,14 @@ $myEvents = is_array($myEvents ?? null) ? $myEvents : [];
 
                     <div class="ticket-actions">
                         <a href="<?= e($detailsUrl) ?>" class="btn btn--tinted btn--sm">Детали</a>
-                        <form action="index.php?page=cancel_registration" method="POST">
-                            <input type="hidden" name="event_id" value="<?= $eventId ?>">
-                            <button type="submit" class="btn btn--destructive-ghost btn--sm">Отменить запись</button>
-                        </form>
+                        <?php if ($isPast): ?>
+                            <span class="badge badge--muted">Прошло</span>
+                        <?php else: ?>
+                            <form action="index.php?page=cancel_registration" method="POST">
+                                <input type="hidden" name="event_id" value="<?= $eventId ?>">
+                                <button type="submit" class="btn btn--destructive-ghost btn--sm">Отменить запись</button>
+                            </form>
+                        <?php endif; ?>
                     </div>
                 </div>
             <?php endforeach; ?>

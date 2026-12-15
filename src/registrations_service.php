@@ -16,12 +16,18 @@ function register_for_event(PDO $pdo, int $userId, int $eventId): array
     try {
         $pdo->beginTransaction();
 
-        $eventStmt = $pdo->prepare('SELECT id, capacity FROM events WHERE id = :id FOR UPDATE');
+        $eventStmt = $pdo->prepare('SELECT id, capacity, event_date FROM events WHERE id = :id FOR UPDATE');
         $eventStmt->execute([':id' => $eventId]);
         $event = $eventStmt->fetch();
         if ($event === false) {
             $pdo->rollBack();
             return ['ok' => false, 'message' => 'Мероприятие не найдено.'];
+        }
+
+        $eventTimestamp = strtotime((string) $event['event_date']);
+        if ($eventTimestamp !== false && $eventTimestamp < time()) {
+            $pdo->rollBack();
+            return ['ok' => false, 'message' => 'Нельзя записаться на прошедшее мероприятие.'];
         }
 
         $dupStmt = $pdo->prepare(
@@ -62,6 +68,16 @@ function cancel_registration(PDO $pdo, int $userId, int $eventId): bool
 {
     if ($userId <= 0 || $eventId <= 0) {
         return false;
+    }
+
+    $eventStmt = $pdo->prepare('SELECT event_date FROM events WHERE id = :id LIMIT 1');
+    $eventStmt->execute([':id' => $eventId]);
+    $eventDate = $eventStmt->fetchColumn();
+    if ($eventDate !== false) {
+        $eventTimestamp = strtotime((string) $eventDate);
+        if ($eventTimestamp !== false && $eventTimestamp < time()) {
+            return false;
+        }
     }
 
     $stmt = $pdo->prepare('DELETE FROM registrations WHERE user_id = :user_id AND event_id = :event_id');

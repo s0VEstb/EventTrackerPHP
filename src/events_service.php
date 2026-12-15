@@ -45,6 +45,11 @@ function get_events(PDO $pdo, array $filters = []): array
         $params[':category'] = $category;
     }
 
+    if (!empty($filters['upcoming_only'])) {
+        $conditions[] = 'e.event_date >= :now';
+        $params[':now'] = date('Y-m-d H:i:s');
+    }
+
     $orderBy = match ((string) ($filters['sort'] ?? 'date_asc')) {
         'date_desc' => 'e.event_date DESC, e.id DESC',
         'title_asc' => 'e.title ASC, e.event_date ASC',
