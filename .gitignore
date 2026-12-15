@@ -1,0 +1,22 @@
+# OS generated files
+.DS_Store
+._*
+Thumbs.db
+Desktop.ini
+
+# IDEs & Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Local environment, logs & dependencies
+.env
+.env.local
+*.log
+vendor/
+
+# Uploaded event posters (keep directory tracked via .gitkeep)
+uploads/events/*
+!uploads/events/.gitkeep

@@ -1,0 +1,1473 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EventTracker — Макет дизайна (Apple HIG Black-on-White)</title>
+<link rel="stylesheet" href="style-reference.css">
+<style>
+  /* MOCKUP PREVIEW CONTROLS ONLY — DO NOT COPY TO css/style.css */
+  .preview-bar {
+    background: #111111;
+    color: #f5f5f7;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    padding: 10px clamp(12px, 3vw, 24px);
+    font-size: 12px;
+  }
+  .preview-bar__inner {
+    max-width: var(--container-max);
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .preview-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .preview-label {
+    color: rgba(245, 245, 247, 0.65);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-right: 4px;
+    font-size: 11px;
+  }
+  .preview-btn {
+    min-height: 30px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: transparent;
+    color: #f5f5f7;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .preview-btn:hover {
+    background: rgba(255, 255, 255, 0.12);
+  }
+  .preview-btn[aria-pressed="true"] {
+    background: #ffffff;
+    color: #000000;
+    border-color: #ffffff;
+    font-weight: 600;
+  }
+  .preview-divider {
+    width: 1px;
+    height: 18px;
+    background: rgba(255, 255, 255, 0.2);
+    margin: 0 4px;
+  }
+  .mockup-screen[hidden],
+  .mockup-state[hidden],
+  [data-role-visible][hidden] {
+    display: none !important;
+  }
+  @media (max-width: 767px) {
+    .preview-btn {
+      min-height: 36px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- =========================================================================
+     MOCKUP PREVIEW BAR (ДЛЯ ПРОСМОТРА МАКЕТА — НЕ КОПИРОВАТЬ В PHP)
+     ========================================================================= -->
+<div class="preview-bar" role="region" aria-label="Панель управления макетом">
+  <div class="preview-bar__inner">
+    <div class="preview-row" id="preview-screens">
+      <span class="preview-label">Экран:</span>
+      <button type="button" class="preview-btn" data-go-screen="home" aria-pressed="true">Главная</button>
+      <button type="button" class="preview-btn" data-go-screen="events" aria-pressed="false">Каталог</button>
+      <button type="button" class="preview-btn" data-go-screen="event_details" aria-pressed="false">Детали</button>
+      <button type="button" class="preview-btn" data-go-screen="login" aria-pressed="false">Вход</button>
+      <button type="button" class="preview-btn" data-go-screen="register" aria-pressed="false">Регистрация</button>
+      <button type="button" class="preview-btn" data-go-screen="my_events" aria-pressed="false">Мои записи</button>
+      <button type="button" class="preview-btn" data-go-screen="admin" aria-pressed="false">Админ: события</button>
+      <button type="button" class="preview-btn" data-go-screen="admin_event_form" aria-pressed="false">Админ: форма</button>
+      <button type="button" class="preview-btn" data-go-screen="admin_registrations" aria-pressed="false">Админ: участники</button>
+    </div>
+
+    <div class="preview-row">
+      <span class="preview-label">Роль:</span>
+      <button type="button" class="preview-btn" data-set-role="guest" aria-pressed="true">Гость</button>
+      <button type="button" class="preview-btn" data-set-role="user" aria-pressed="false">Пользователь</button>
+      <button type="button" class="preview-btn" data-set-role="admin" aria-pressed="false">Админ</button>
+
+      <span class="preview-divider" aria-hidden="true"></span>
+
+      <span class="preview-label">Flash:</span>
+      <button type="button" class="preview-btn" data-set-flash="none" aria-pressed="true">Нет</button>
+      <button type="button" class="preview-btn" data-set-flash="success" aria-pressed="false">Успех</button>
+      <button type="button" class="preview-btn" data-set-flash="error" aria-pressed="false">Ошибка</button>
+
+      <span class="preview-divider" aria-hidden="true"></span>
+
+      <span class="preview-label">Состояние экрана:</span>
+      <span id="contextual-controls" class="preview-row"></span>
+    </div>
+  </div>
+</div>
+
+<!-- =========================================================================
+     VIEW: views/layouts/header.php
+     VARS: $pageTitle (string), $currentUser (?array), $flash (?array)
+     ========================================================================= -->
+<header class="site-header glass">
+  <div class="container header-inner">
+    <a href="index.php?page=home" class="brand" data-nav-page="home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="4"/>
+          <path d="M16 2v4M8 2v4M3 10h18"/>
+        </svg>
+      </span>
+      <span>EventTracker</span>
+    </a>
+
+    <nav class="nav-links" aria-label="Основная навигация">
+      <a href="index.php?page=home" class="nav-link" data-nav-page="home" aria-current="page">Главная</a>
+      <a href="index.php?page=events" class="nav-link" data-nav-page="events">Мероприятия</a>
+      <a href="index.php?page=my_events" class="nav-link" data-nav-page="my_events" data-role-visible="user,admin" hidden>Мои записи</a>
+      <a href="index.php?page=admin" class="nav-link" data-nav-page="admin" data-role-visible="admin" hidden>Админ-панель</a>
+    </nav>
+
+    <div class="nav-actions">
+      <!-- Гость -->
+      <a href="index.php?page=login" class="btn btn--plain btn--sm hide-mobile" data-nav-page="login" data-role-visible="guest">Войти</a>
+      <a href="index.php?page=register" class="btn btn--prominent btn--sm" data-nav-page="register" data-role-visible="guest">Регистрация</a>
+
+      <!-- Авторизованный пользователь / Админ -->
+      <span class="user-pill" data-role-visible="user,admin" hidden>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="8" r="4"/>
+          <path d="M4 20c1.8-4 14.2-4 16 0"/>
+        </svg>
+        <span id="header-user-name">Алина Садыкова</span>
+      </span>
+
+      <form action="index.php?page=logout" method="POST" class="logout-form" data-role-visible="user,admin" hidden>
+        <button type="submit" class="btn btn--outline btn--sm">Выйти</button>
+      </form>
+    </div>
+  </div>
+</header>
+
+<main class="site-main">
+  <div class="container">
+
+    <!-- Flash уведомления ($flash) -->
+    <div id="flash-success" class="flash flash--success" role="status" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="9"/>
+        <path d="M8.5 12.5l2.5 2.5 4.5-5"/>
+      </svg>
+      <span>Вы успешно записались на мероприятие «Архитектура веб-приложений на PHP 8».</span>
+    </div>
+
+    <div id="flash-error" class="flash flash--error" role="alert" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="9"/>
+        <path d="M12 8v5M12 16.5h.01"/>
+      </svg>
+      <span>Доступ ограничен. Войдите в аккаунт для записи на мероприятие.</span>
+    </div>
+
+    <!-- =====================================================================
+         SCREEN 1: views/pages/home.php
+         ROUTE: GET index.php?page=home
+         VARS: $upcomingEvents (array)
+         ===================================================================== -->
+    <div class="mockup-screen page-enter" data-screen="home" data-view="views/pages/home.php">
+      <section class="hero">
+        <div class="hero-inner">
+          <span class="eyebrow">Университетская афиша</span>
+          <h1 class="t-large-title">Мероприятия, лекции и воркшопы в одном месте.</h1>
+          <p class="hero-subtitle">
+            Находите открытые события кампуса, бронируйте место в пару кликов и управляйте своими записями без лишних шагов.
+          </p>
+          <div class="hero-actions">
+            <a href="index.php?page=events" class="btn btn--prominent">Смотреть каталог</a>
+            <a href="index.php?page=register" class="btn btn--outline" data-role-visible="guest">Создать аккаунт</a>
+            <a href="index.php?page=my_events" class="btn btn--outline" data-role-visible="user,admin" hidden>Мои записи</a>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="upcoming-heading">
+        <div class="section-header">
+          <div>
+            <span class="eyebrow">Ближайшие даты</span>
+            <h2 id="upcoming-heading" class="t-title-2">Скоро состоятся</h2>
+          </div>
+          <a href="index.php?page=events" class="btn btn--plain">Все мероприятия →</a>
+        </div>
+
+        <div class="event-grid">
+          <!-- Card 1 -->
+          <article class="event-card">
+            <a href="index.php?page=event_details&id=1" class="event-cover" aria-label="Архитектура веб-приложений на PHP 8">
+              <svg viewBox="0 0 640 360" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">
+                <rect width="640" height="360" fill="#F5F5F7"/>
+                <circle cx="480" cy="180" r="110" stroke="#111111" stroke-width="2"/>
+                <circle cx="480" cy="180" r="64" fill="#111111"/>
+                <path d="M56 120H290M56 156H240M56 192H200" stroke="#111111" stroke-width="2" stroke-linecap="round"/>
+                <text x="56" y="290" fill="#111111" font-family="-apple-system,sans-serif" font-size="18" font-weight="600" letter-spacing="2">PHP 8 / ARCHITECTURE</text>
+              </svg>
+            </a>
+            <div class="event-body">
+              <div class="event-meta">
+                <span class="badge">Разработка</span>
+                <span class="event-date">18 дек, 18:30</span>
+              </div>
+              <h3 class="event-title">
+                <a href="index.php?page=event_details&id=1">Архитектура веб-приложений на PHP 8</a>
+              </h3>
+              <p class="event-desc">Разберём паттерны маршрутизации, работу с PDO без ORM и защиту приложений от XSS и SQL-инъекций.</p>
+              <div class="event-details-mini">
+                <span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                  Аудитория 304, Главный корпус
+                </span>
+                <span class="t-num">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                  34 / 50 участников
+                </span>
+              </div>
+              <div class="capacity-bar" aria-hidden="true">
+                <div class="capacity-bar__fill" style="width: 68%;"></div>
+              </div>
+              <div class="event-footer">
+                <span class="t-footnote">Осталось 16 мест</span>
+                <a href="index.php?page=event_details&id=1" class="btn btn--tinted btn--sm">Подробнее</a>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 2 -->
+          <article class="event-card">
+            <a href="index.php?page=event_details&id=2" class="event-cover" aria-label="Минимализм в интерфейсах: разбор HIG">
+              <svg viewBox="0 0 640 360" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">
+                <rect width="640" height="360" fill="#111111"/>
+                <rect x="72" y="64" width="220" height="232" rx="22" stroke="#FFFFFF" stroke-width="2"/>
+                <rect x="348" y="64" width="220" height="108" rx="18" fill="#FFFFFF"/>
+                <rect x="348" y="192" width="220" height="104" rx="18" stroke="rgba(255,255,255,0.45)" stroke-width="2"/>
+              </svg>
+            </a>
+            <div class="event-body">
+              <div class="event-meta">
+                <span class="badge">Дизайн</span>
+                <span class="event-date">20 дек, 16:00</span>
+              </div>
+              <h3 class="event-title">
+                <a href="index.php?page=event_details&id=2">Минимализм в интерфейсах: разбор HIG</a>
+              </h3>
+              <p class="event-desc">Как выстраивать иерархию через отступы, типографику и монохромный контраст без визуального шума.</p>
+              <div class="event-details-mini">
+                <span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                  Дизайн-студия B2
+                </span>
+                <span class="t-num">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                  28 / 30 участников
+                </span>
+              </div>
+              <div class="capacity-bar" aria-hidden="true">
+                <div class="capacity-bar__fill" style="width: 93%;"></div>
+              </div>
+              <div class="event-footer">
+                <span class="t-footnote">Осталось 2 места</span>
+                <a href="index.php?page=event_details&id=2" class="btn btn--tinted btn--sm">Подробнее</a>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 3 (Typographic placeholder without poster image) -->
+          <article class="event-card">
+            <a href="index.php?page=event_details&id=3" class="event-cover event-cover--placeholder" aria-label="Хакатон OpenCampus 2026">
+              <span class="placeholder-tag">Хакатон · 48 часов</span>
+              <span class="placeholder-date t-num">24–26 дек</span>
+            </a>
+            <div class="event-body">
+              <div class="event-meta">
+                <span class="badge">Хакатон</span>
+                <span class="event-date">24 дек, 10:00</span>
+              </div>
+              <h3 class="event-title">
+                <a href="index.php?page=event_details&id=3">Хакатон OpenCampus 2026</a>
+              </h3>
+              <p class="event-desc">Командный марафон по созданию цифровых сервисов для кампуса. Команды до 3 человек.</p>
+              <div class="event-details-mini">
+                <span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                  Актовый зал
+                </span>
+                <span class="t-num">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                  80 / 80 участников
+                </span>
+              </div>
+              <div class="capacity-bar" aria-hidden="true">
+                <div class="capacity-bar__fill" style="width: 100%;"></div>
+              </div>
+              <div class="event-footer">
+                <span class="badge badge--danger">Мест нет</span>
+                <a href="index.php?page=event_details&id=3" class="btn btn--tinted btn--sm">Подробнее</a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+    </div>
+
+    <!-- =====================================================================
+         SCREEN 2: views/pages/events.php
+         ROUTE: GET index.php?page=events
+         VARS: $events (array), $categories (array), $filters (['q','category','sort'])
+         FORM (GET index.php): hidden name="page" value="events", q, category, sort
+         ===================================================================== -->
+    <div class="mockup-screen page-enter" data-screen="events" data-view="views/pages/events.php" hidden>
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">Афиша</span>
+          <h1 class="t-title-1">Каталог мероприятий</h1>
+        </div>
+        <span class="t-footnote t-num" id="events-count-label">Найдено: 6</span>
+      </div>
+
+      <form action="index.php" method="GET" class="filter-bar" role="search" aria-label="Поиск и фильтрация мероприятий">
+        <input type="hidden" name="page" value="events">
+        <div class="filter-grid">
+          <div class="form-group">
+            <label for="filter-q" class="field-label">Поиск</label>
+            <input id="filter-q" type="search" name="q" class="field" placeholder="Название, описание или место..." value="">
+          </div>
+
+          <div class="form-group">
+            <label for="filter-category" class="field-label">Категория</label>
+            <select id="filter-category" name="category" class="select-field">
+              <option value="">Все категории</option>
+              <option value="Разработка">Разработка</option>
+              <option value="Дизайн">Дизайн</option>
+              <option value="Хакатон">Хакатон</option>
+              <option value="Карьера">Карьера</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="filter-sort" class="field-label">Сортировка</label>
+            <select id="filter-sort" name="sort" class="select-field">
+              <option value="date_asc">Сначала ближайшие</option>
+              <option value="date_desc">Сначала поздние</option>
+              <option value="title_asc">По названию (А–Я)</option>
+            </select>
+          </div>
+
+          <div class="filter-actions">
+            <button type="submit" class="btn btn--prominent">Применить</button>
+            <a href="index.php?page=events" class="btn btn--outline">Сбросить</a>
+          </div>
+        </div>
+      </form>
+
+      <!-- State A: Populated grid -->
+      <div class="mockup-state" data-state-group="events" data-state="populated">
+        <div class="event-grid">
+          <article class="event-card">
+            <a href="index.php?page=event_details&id=1" class="event-cover">
+              <svg viewBox="0 0 640 360" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <rect width="640" height="360" fill="#F5F5F7"/>
+                <circle cx="480" cy="180" r="110" stroke="#111111" stroke-width="2"/>
+                <circle cx="480" cy="180" r="64" fill="#111111"/>
+                <path d="M56 120H290M56 156H240M56 192H200" stroke="#111111" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </a>
+            <div class="event-body">
+              <div class="event-meta">
+                <span class="badge">Разработка</span>
+                <span class="event-date">18 дек, 18:30</span>
+              </div>
+              <h2 class="event-title"><a href="index.php?page=event_details&id=1">Архитектура веб-приложений на PHP 8</a></h2>
+              <p class="event-desc">Разберём паттерны маршрутизации, работу с PDO без ORM и защиту от XSS и SQLi.</p>
+              <div class="event-details-mini">
+                <span>Аудитория 304, Главный корпус</span>
+                <span class="t-num">34 / 50 участников</span>
+              </div>
+              <div class="capacity-bar" aria-hidden="true"><div class="capacity-bar__fill" style="width: 68%;"></div></div>
+              <div class="event-footer">
+                <span class="t-footnote">Осталось 16 мест</span>
+                <a href="index.php?page=event_details&id=1" class="btn btn--tinted btn--sm">Подробнее</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="event-card">
+            <a href="index.php?page=event_details&id=2" class="event-cover">
+              <svg viewBox="0 0 640 360" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <rect width="640" height="360" fill="#111111"/>
+                <rect x="72" y="64" width="220" height="232" rx="22" stroke="#FFFFFF" stroke-width="2"/>
+                <rect x="348" y="64" width="220" height="108" rx="18" fill="#FFFFFF"/>
+                <rect x="348" y="192" width="220" height="104" rx="18" stroke="rgba(255,255,255,0.45)" stroke-width="2"/>
+              </svg>
+            </a>
+            <div class="event-body">
+              <div class="event-meta">
+                <span class="badge">Дизайн</span>
+                <span class="event-date">20 дек, 16:00</span>
+              </div>
+              <h2 class="event-title"><a href="index.php?page=event_details&id=2">Минимализм в интерфейсах: разбор HIG</a></h2>
+              <p class="event-desc">Как выстраивать иерархию через отступы, типографику и монохромный контраст.</p>
+              <div class="event-details-mini">
+                <span>Дизайн-студия B2</span>
+                <span class="t-num">28 / 30 участников</span>
+              </div>
+              <div class="capacity-bar" aria-hidden="true"><div class="capacity-bar__fill" style="width: 93%;"></div></div>
+              <div class="event-footer">
+                <span class="t-footnote">Осталось 2 места</span>
+                <a href="index.php?page=event_details&id=2" class="btn btn--tinted btn--sm">Подробнее</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="event-card">
+            <a href="index.php?page=event_details&id=3" class="event-cover event-cover--placeholder">
+              <span class="placeholder-tag">Хакатон · 48 часов</span>
+              <span class="placeholder-date t-num">24–26 дек</span>
+            </a>
+            <div class="event-body">
+              <div class="event-meta">
+                <span class="badge">Хакатон</span>
+                <span class="event-date">24 дек, 10:00</span>
+              </div>
+              <h2 class="event-title"><a href="index.php?page=event_details&id=3">Хакатон OpenCampus 2026</a></h2>
+              <p class="event-desc">Командный марафон по созданию цифровых сервисов для кампуса.</p>
+              <div class="event-details-mini">
+                <span>Актовый зал</span>
+                <span class="t-num">80 / 80 участников</span>
+              </div>
+              <div class="capacity-bar" aria-hidden="true"><div class="capacity-bar__fill" style="width: 100%;"></div></div>
+              <div class="event-footer">
+                <span class="badge badge--danger">Мест нет</span>
+                <a href="index.php?page=event_details&id=3" class="btn btn--tinted btn--sm">Подробнее</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="event-card">
+            <a href="index.php?page=event_details&id=1" class="event-cover">
+              <svg viewBox="0 0 640 360" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <rect width="640" height="360" fill="#F5F5F7"/>
+                <path d="M90 270L230 110L340 210L530 70" stroke="#111111" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="230" cy="110" r="8" fill="#111111"/>
+                <circle cx="340" cy="210" r="8" fill="#111111"/>
+                <circle cx="530" cy="70" r="8" fill="#111111"/>
+              </svg>
+            </a>
+            <div class="event-body">
+              <div class="event-meta">
+                <span class="badge">Разработка</span>
+                <span class="event-date">28 дек, 17:00</span>
+              </div>
+              <h2 class="event-title"><a href="index.php?page=event_details&id=1">Воркшоп по SQL и индексам MySQL</a></h2>
+              <p class="event-desc">Практика оптимизации запросов, составных индексов и анализа EXPLAIN на реальных таблицах.</p>
+              <div class="event-details-mini">
+                <span>Лаборатория БД 210</span>
+                <span class="t-num">19 / 40 участников</span>
+              </div>
+              <div class="capacity-bar" aria-hidden="true"><div class="capacity-bar__fill" style="width: 47%;"></div></div>
+              <div class="event-footer">
+                <span class="t-footnote">Осталось 21 место</span>
+                <a href="index.php?page=event_details&id=1" class="btn btn--tinted btn--sm">Подробнее</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="event-card">
+            <a href="index.php?page=event_details&id=1" class="event-cover">
+              <svg viewBox="0 0 640 360" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <rect width="640" height="360" fill="#111111"/>
+                <line x1="80" y1="180" x2="560" y2="180" stroke="rgba(255,255,255,0.28)" stroke-width="1.5"/>
+                <circle cx="320" cy="180" r="92" stroke="#FFFFFF" stroke-width="2"/>
+                <circle cx="320" cy="180" r="24" fill="#FFFFFF"/>
+              </svg>
+            </a>
+            <div class="event-body">
+              <div class="event-meta">
+                <span class="badge">Дизайн</span>
+                <span class="event-date">30 дек, 19:00</span>
+              </div>
+              <h2 class="event-title"><a href="index.php?page=event_details&id=1">Вечер продуктового дизайна</a></h2>
+              <p class="event-desc">Открытый разбор студенческих портфолио и дизайн-систем вместе с практикующими дизайнерами.</p>
+              <div class="event-details-mini">
+                <span>Коворкинг «Точка»</span>
+                <span class="t-num">24 / 60 участников</span>
+              </div>
+              <div class="capacity-bar" aria-hidden="true"><div class="capacity-bar__fill" style="width: 40%;"></div></div>
+              <div class="event-footer">
+                <span class="t-footnote">Осталось 36 мест</span>
+                <a href="index.php?page=event_details&id=1" class="btn btn--tinted btn--sm">Подробнее</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="event-card">
+            <a href="index.php?page=event_details&id=1" class="event-cover">
+              <svg viewBox="0 0 640 360" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <rect width="640" height="360" fill="#F5F5F7"/>
+                <rect x="110" y="90" width="160" height="180" rx="16" stroke="#111111" stroke-width="2"/>
+                <rect x="240" y="120" width="160" height="150" rx="16" fill="#FFFFFF" stroke="#111111" stroke-width="2"/>
+                <rect x="370" y="150" width="160" height="120" rx="16" fill="#111111"/>
+              </svg>
+            </a>
+            <div class="event-body">
+              <div class="event-meta">
+                <span class="badge">Карьера</span>
+                <span class="event-date">05 янв, 14:00</span>
+              </div>
+              <h2 class="event-title"><a href="index.php?page=event_details&id=1">Карьерный форум разработчиков</a></h2>
+              <p class="event-desc">Встреча с тимлидами локальных IT-компаний, мок-собеседования и разбор резюме.</p>
+              <div class="event-details-mini">
+                <span>Конференц-холл А</span>
+                <span class="t-num">42 / 120 участников</span>
+              </div>
+              <div class="capacity-bar" aria-hidden="true"><div class="capacity-bar__fill" style="width: 35%;"></div></div>
+              <div class="event-footer">
+                <span class="t-footnote">Осталось 78 мест</span>
+                <a href="index.php?page=event_details&id=1" class="btn btn--tinted btn--sm">Подробнее</a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <!-- State B: Empty search results -->
+      <div class="mockup-state" data-state-group="events" data-state="empty" hidden>
+        <div class="empty-state">
+          <div class="empty-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="7"/>
+              <path d="M21 21l-4.35-4.35"/>
+            </svg>
+          </div>
+          <h2 class="t-title-3">Мероприятия не найдены</h2>
+          <p>По вашему запросу «Blockchain» ничего не нашлось. Попробуйте изменить фильтры или сбросить поиск.</p>
+          <a href="index.php?page=events" class="btn btn--prominent">Сбросить фильтры</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         SCREEN 3: views/pages/event_details.php
+         ROUTE: GET index.php?page=event_details&id={id}
+         VARS: $event (array), $isRegistered (bool)
+         FORM (POST index.php?page=register_event): hidden name="event_id"
+         ===================================================================== -->
+    <div class="mockup-screen page-enter" data-screen="event_details" data-view="views/pages/event_details.php" hidden>
+      <a href="index.php?page=events" class="back-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+        Назад к каталогу
+      </a>
+
+      <div class="detail-layout">
+        <div>
+          <div class="detail-cover">
+            <svg viewBox="0 0 960 540" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Постер мероприятия">
+              <rect width="960" height="540" fill="#F5F5F7"/>
+              <circle cx="720" cy="270" r="170" stroke="#111111" stroke-width="2.5"/>
+              <circle cx="720" cy="270" r="96" fill="#111111"/>
+              <path d="M84 180H430M84 232H360M84 284H300" stroke="#111111" stroke-width="3" stroke-linecap="round"/>
+              <text x="84" y="440" fill="#111111" font-family="-apple-system,sans-serif" font-size="24" font-weight="600" letter-spacing="3">PHP 8 / ARCHITECTURE</text>
+            </svg>
+          </div>
+
+          <div class="event-meta" style="margin-bottom: var(--space-3);">
+            <span class="badge">Разработка</span>
+            <span class="event-date">18 декабря 2026 · 18:30</span>
+          </div>
+
+          <h1 class="t-title-1" style="margin-bottom: var(--space-4);">Архитектура веб-приложений на PHP 8</h1>
+
+          <div class="detail-prose">
+            <p>
+              На открытом техническом митапе мы подробно разберём, как проектировать поддерживаемые веб-приложения на чистом PHP 8 без тяжёлых фреймворков: от единой точки входа и роутинга до изоляции сервисного слоя и работы с MySQL через PDO.
+            </p>
+            <p>
+              Отдельный блок посвятим практической безопасности: почему подготовленные выражения защищают от SQL-инъекций, как правильно экранировать вывод в шаблонах и как устроено безопасное хеширование паролей.
+            </p>
+            <p>
+              Приглашаем студентов 2–4 курсов и всех, кто хочет уверенно понимать взаимодействие браузера, веб-сервера, PHP и базы данных.
+            </p>
+          </div>
+        </div>
+
+        <aside class="detail-sidebar" aria-label="Детали и запись">
+          <div class="info-list">
+            <div class="info-row">
+              <span class="info-row__label">Дата и время</span>
+              <span class="info-row__value">18 дек 2026, 18:30</span>
+            </div>
+            <div class="info-row">
+              <span class="info-row__label">Место</span>
+              <span class="info-row__value">Аудитория 304</span>
+            </div>
+            <div class="info-row">
+              <span class="info-row__label">Организатор</span>
+              <span class="info-row__value">Кафедра ПИ</span>
+            </div>
+            <div class="info-row">
+              <span class="info-row__label">Участники</span>
+              <span class="info-row__value">34 / 50</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <!-- Guest CTA -->
+            <div data-role-visible="guest">
+              <h2 class="t-title-3" style="margin-bottom: 6px;">Запись на событие</h2>
+              <p class="t-subhead" style="margin-bottom: var(--space-4);">Войдите в аккаунт, чтобы забронировать одно из 16 оставшихся мест.</p>
+              <a href="index.php?page=login" class="btn btn--prominent btn--block">Войти для записи</a>
+            </div>
+
+            <!-- Logged-in User/Admin states -->
+            <div data-role-visible="user,admin" hidden>
+              <!-- Available -->
+              <div class="mockup-state" data-state-group="details" data-state="available">
+                <h2 class="t-title-3" style="margin-bottom: 6px;">Участие открыто</h2>
+                <p class="t-subhead" style="margin-bottom: var(--space-4);">Свободно 16 мест. Место закрепляется за вашим профилем мгновенно.</p>
+                <form action="index.php?page=register_event" method="POST">
+                  <input type="hidden" name="event_id" value="1">
+                  <button type="submit" class="btn btn--prominent btn--block">Записаться на событие</button>
+                </form>
+              </div>
+
+              <!-- Already registered -->
+              <div class="mockup-state" data-state-group="details" data-state="registered" hidden>
+                <span class="status-pill status-pill--registered">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>
+                  Вы записаны на это событие
+                </span>
+                <p class="t-subhead" style="margin-bottom: var(--space-4);">Событие добавлено в ваш личный кабинет «Мои записи».</p>
+                <form action="index.php?page=cancel_registration" method="POST">
+                  <input type="hidden" name="event_id" value="1">
+                  <button type="submit" class="btn btn--destructive-ghost btn--block">Отменить запись</button>
+                </form>
+              </div>
+
+              <!-- Sold out -->
+              <div class="mockup-state" data-state-group="details" data-state="full" hidden>
+                <span class="status-pill status-pill--full">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg>
+                  Свободных мест нет
+                </span>
+                <p class="t-subhead" style="margin-bottom: var(--space-4);">Достигнут лимит в 50 участников.</p>
+                <button type="button" class="btn btn--tinted btn--block" disabled>Запись закрыта</button>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         SCREEN 4: views/pages/login.php
+         ROUTE: GET / POST index.php?page=login
+         VARS: $errors (array), $old (['email'])
+         FORM (POST index.php?page=login): name="email", name="password"
+         ===================================================================== -->
+    <div class="mockup-screen page-enter" data-screen="login" data-view="views/pages/login.php" hidden>
+      <div class="auth-wrap">
+        <div class="auth-card">
+          <span class="eyebrow">Авторизация</span>
+          <h1 class="t-title-1" style="margin-bottom: 6px;">Вход в аккаунт</h1>
+          <p class="t-subhead" style="margin-bottom: var(--space-5);">Используйте email и пароль, указанные при регистрации.</p>
+
+          <!-- Validation errors ($errors) -->
+          <div class="form-errors mockup-state" data-state-group="login" data-state="errors" role="alert" hidden>
+            <div class="form-errors__title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5h.01"/></svg>
+              Не удалось войти
+            </div>
+            <ul>
+              <li>Неверный email или пароль. Проверьте раскладку и повторите попытку.</li>
+            </ul>
+          </div>
+
+          <form action="index.php?page=login" method="POST" class="form-grid" novalidate>
+            <div class="form-group">
+              <label for="login-email" class="field-label">Email</label>
+              <input id="login-email" type="email" name="email" class="field" placeholder="student@university.edu" value="alina@events.local" required>
+            </div>
+
+            <div class="form-group">
+              <label for="login-password" class="field-label">Пароль</label>
+              <input id="login-password" type="password" name="password" class="field" placeholder="Введите пароль" required>
+            </div>
+
+            <button type="submit" class="btn btn--prominent btn--block" style="margin-top: var(--space-2);">Войти</button>
+          </form>
+
+          <p class="auth-switch">
+            Ещё нет аккаунта? <a href="index.php?page=register">Зарегистрироваться</a>
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         SCREEN 5: views/pages/register.php
+         ROUTE: GET / POST index.php?page=register
+         VARS: $errors (array), $old (['full_name', 'email'])
+         FORM (POST index.php?page=register): full_name, email, password, password_confirm
+         ===================================================================== -->
+    <div class="mockup-screen page-enter" data-screen="register" data-view="views/pages/register.php" hidden>
+      <div class="auth-wrap">
+        <div class="auth-card">
+          <span class="eyebrow">Новый профиль</span>
+          <h1 class="t-title-1" style="margin-bottom: 6px;">Регистрация</h1>
+          <p class="t-subhead" style="margin-bottom: var(--space-5);">Создайте аккаунт участника, чтобы записываться на мероприятия.</p>
+
+          <!-- Validation errors ($errors) -->
+          <div class="form-errors mockup-state" data-state-group="register" data-state="errors" role="alert" hidden>
+            <div class="form-errors__title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5h.01"/></svg>
+              Проверьте заполнение формы
+            </div>
+            <ul>
+              <li>Пароль должен содержать минимум 6 символов.</li>
+              <li>Пароли не совпадают.</li>
+            </ul>
+          </div>
+
+          <form action="index.php?page=register" method="POST" class="form-grid" novalidate>
+            <div class="form-group">
+              <label for="reg-name" class="field-label">Имя и фамилия</label>
+              <input id="reg-name" type="text" name="full_name" class="field" placeholder="Алина Садыкова" value="" required>
+            </div>
+
+            <div class="form-group">
+              <label for="reg-email" class="field-label">Email</label>
+              <input id="reg-email" type="email" name="email" class="field" placeholder="name@university.edu" value="" required>
+            </div>
+
+            <div class="form-group">
+              <label for="reg-password" class="field-label">Пароль</label>
+              <input id="reg-password" type="password" name="password" class="field" placeholder="Минимум 6 символов" required>
+            </div>
+
+            <div class="form-group">
+              <label for="reg-password-confirm" class="field-label">Повторите пароль</label>
+              <input id="reg-password-confirm" type="password" name="password_confirm" class="field" placeholder="Повторите пароль" required>
+            </div>
+
+            <button type="submit" class="btn btn--prominent btn--block" style="margin-top: var(--space-2);">Создать аккаунт</button>
+          </form>
+
+          <p class="auth-switch">
+            Уже есть аккаунт? <a href="index.php?page=login">Войти</a>
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         SCREEN 6: views/pages/my_events.php
+         ROUTE: GET index.php?page=my_events
+         VARS: $myEvents (array)
+         FORM (POST index.php?page=cancel_registration): hidden name="event_id"
+         ===================================================================== -->
+    <div class="mockup-screen page-enter" data-screen="my_events" data-view="views/pages/my_events.php" hidden>
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">Личный кабинет</span>
+          <h1 class="t-title-1">Мои записи</h1>
+        </div>
+        <a href="index.php?page=events" class="btn btn--outline">Найти ещё</a>
+      </div>
+
+      <!-- State A: Has registrations -->
+      <div class="mockup-state" data-state-group="my_events" data-state="populated">
+        <div class="ticket-list">
+          <div class="ticket-row">
+            <div class="ticket-main">
+              <div class="date-box" aria-hidden="true">
+                <span class="date-box__day">18</span>
+                <span class="date-box__month">ДЕК</span>
+              </div>
+              <div class="ticket-info">
+                <h2 class="ticket-title"><a href="index.php?page=event_details&id=1">Архитектура веб-приложений на PHP 8</a></h2>
+                <div class="ticket-meta">
+                  <span class="badge">Разработка</span>
+                  <span>18:30 · Аудитория 304</span>
+                </div>
+              </div>
+            </div>
+            <div class="ticket-actions">
+              <a href="index.php?page=event_details&id=1" class="btn btn--tinted btn--sm">Детали</a>
+              <form action="index.php?page=cancel_registration" method="POST">
+                <input type="hidden" name="event_id" value="1">
+                <button type="submit" class="btn btn--destructive-ghost btn--sm">Отменить запись</button>
+              </form>
+            </div>
+          </div>
+
+          <div class="ticket-row">
+            <div class="ticket-main">
+              <div class="date-box" aria-hidden="true">
+                <span class="date-box__day">20</span>
+                <span class="date-box__month">ДЕК</span>
+              </div>
+              <div class="ticket-info">
+                <h2 class="ticket-title"><a href="index.php?page=event_details&id=2">Минимализм в интерфейсах: разбор HIG</a></h2>
+                <div class="ticket-meta">
+                  <span class="badge">Дизайн</span>
+                  <span>16:00 · Дизайн-студия B2</span>
+                </div>
+              </div>
+            </div>
+            <div class="ticket-actions">
+              <a href="index.php?page=event_details&id=2" class="btn btn--tinted btn--sm">Детали</a>
+              <form action="index.php?page=cancel_registration" method="POST">
+                <input type="hidden" name="event_id" value="2">
+                <button type="submit" class="btn btn--destructive-ghost btn--sm">Отменить запись</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- State B: No registrations -->
+      <div class="mockup-state" data-state-group="my_events" data-state="empty" hidden>
+        <div class="empty-state">
+          <div class="empty-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="4"/>
+              <path d="M16 2v4M8 2v4M3 10h18"/>
+            </svg>
+          </div>
+          <h2 class="t-title-3">У вас пока нет записей</h2>
+          <p>Откройте каталог и выберите ближайшее мероприятие, которое хотите посетить.</p>
+          <a href="index.php?page=events" class="btn btn--prominent">Перейти в каталог</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         SCREEN 7: views/admin/dashboard.php
+         ROUTE: GET index.php?page=admin
+         VARS: $events (array)
+         FORM (POST index.php?page=admin_event_delete): hidden name="event_id"
+         ===================================================================== -->
+    <div class="mockup-screen page-enter" data-screen="admin" data-view="views/admin/dashboard.php" hidden>
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">Админ-панель</span>
+          <h1 class="t-title-1">Управление событиями</h1>
+        </div>
+        <a href="index.php?page=admin_event_create" class="btn btn--prominent">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          Создать событие
+        </a>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-card__value">6</div>
+          <div class="stat-card__label">Всего мероприятий</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card__value">227</div>
+          <div class="stat-card__label">Активных записей</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card__value">350</div>
+          <div class="stat-card__label">Суммарная вместимость</div>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Событие</th>
+                <th>Категория</th>
+                <th>Дата</th>
+                <th>Записи</th>
+                <th style="text-align: right;">Действия</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <div class="cell-primary">Архитектура веб-приложений на PHP 8</div>
+                  <div class="cell-sub">Аудитория 304, Главный корпус</div>
+                </td>
+                <td><span class="badge">Разработка</span></td>
+                <td class="t-num">18 дек 2026, 18:30</td>
+                <td class="t-num">34 / 50</td>
+                <td>
+                  <div class="table-actions">
+                    <a href="index.php?page=admin_registrations&id=1" class="btn btn--tinted btn--sm">Участники</a>
+                    <a href="index.php?page=admin_event_edit&id=1" class="btn btn--outline btn--sm">Редактировать</a>
+                    <form action="index.php?page=admin_event_delete" method="POST" onsubmit="return confirm('Удалить событие?')">
+                      <input type="hidden" name="event_id" value="1">
+                      <button type="submit" class="btn btn--destructive-ghost btn--sm">Удалить</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+
+              <tr>
+                <td>
+                  <div class="cell-primary">Минимализм в интерфейсах: разбор HIG</div>
+                  <div class="cell-sub">Дизайн-студия B2</div>
+                </td>
+                <td><span class="badge">Дизайн</span></td>
+                <td class="t-num">20 дек 2026, 16:00</td>
+                <td class="t-num">28 / 30</td>
+                <td>
+                  <div class="table-actions">
+                    <a href="index.php?page=admin_registrations&id=2" class="btn btn--tinted btn--sm">Участники</a>
+                    <a href="index.php?page=admin_event_edit&id=2" class="btn btn--outline btn--sm">Редактировать</a>
+                    <form action="index.php?page=admin_event_delete" method="POST" onsubmit="return confirm('Удалить событие?')">
+                      <input type="hidden" name="event_id" value="2">
+                      <button type="submit" class="btn btn--destructive-ghost btn--sm">Удалить</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+
+              <tr>
+                <td>
+                  <div class="cell-primary">Хакатон OpenCampus 2026</div>
+                  <div class="cell-sub">Актовый зал</div>
+                </td>
+                <td><span class="badge">Хакатон</span></td>
+                <td class="t-num">24 дек 2026, 10:00</td>
+                <td class="t-num"><span class="badge badge--danger">80 / 80</span></td>
+                <td>
+                  <div class="table-actions">
+                    <a href="index.php?page=admin_registrations&id=3" class="btn btn--tinted btn--sm">Участники</a>
+                    <a href="index.php?page=admin_event_edit&id=3" class="btn btn--outline btn--sm">Редактировать</a>
+                    <form action="index.php?page=admin_event_delete" method="POST" onsubmit="return confirm('Удалить событие?')">
+                      <input type="hidden" name="event_id" value="3">
+                      <button type="submit" class="btn btn--destructive-ghost btn--sm">Удалить</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         SCREEN 8: views/admin/event_form.php
+         ROUTES: GET/POST index.php?page=admin_event_create
+                 GET/POST index.php?page=admin_event_edit&id={id}
+         VARS: $mode ('create'|'edit'), $event (array), $errors (array)
+         FORM (POST, enctype="multipart/form-data"):
+           title, category, event_date (datetime-local), location,
+           organizer_name, capacity (number), description, image (file)
+         ===================================================================== -->
+    <div class="mockup-screen page-enter" data-screen="admin_event_form" data-view="views/admin/event_form.php" hidden>
+      <a href="index.php?page=admin" class="back-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+        Назад в админ-панель
+      </a>
+
+      <div class="form-card">
+        <span class="eyebrow" id="admin-form-eyebrow">Новое мероприятие ($mode = 'create')</span>
+        <h1 class="t-title-1" id="admin-form-title" style="margin-bottom: var(--space-5);">Создать событие</h1>
+
+        <!-- Shown in edit mode with error example -->
+        <div class="form-errors mockup-state" data-state-group="admin_event_form" data-state="edit" role="alert" hidden>
+          <div class="form-errors__title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5h.01"/></svg>
+            Пример вывода ошибок ($errors)
+          </div>
+          <ul>
+            <li>Укажите вместимость не меньше 1 участника.</li>
+          </ul>
+        </div>
+
+        <form action="index.php?page=admin_event_create" method="POST" enctype="multipart/form-data" class="form-grid" id="admin-event-form-el">
+          <div class="form-group">
+            <label for="ev-title" class="field-label">Название мероприятия</label>
+            <input id="ev-title" type="text" name="title" class="field" placeholder="Например: Воркшоп по PHP 8 и PDO" value="" required>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="ev-category" class="field-label">Категория</label>
+              <input id="ev-category" type="text" name="category" class="field" placeholder="Разработка, Дизайн, Хакатон..." value="" required>
+            </div>
+
+            <div class="form-group">
+              <label for="ev-date" class="field-label">Дата и время</label>
+              <input id="ev-date" type="datetime-local" name="event_date" class="field" value="" required>
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="ev-location" class="field-label">Место проведения</label>
+              <input id="ev-location" type="text" name="location" class="field" placeholder="Аудитория 304, Главный корпус" value="" required>
+            </div>
+
+            <div class="form-group">
+              <label for="ev-organizer" class="field-label">Организатор</label>
+              <input id="ev-organizer" type="text" name="organizer_name" class="field" placeholder="Кафедра ПИ / Студклуб" value="" required>
+            </div>
+          </div>
+
+          <div class="form-group" style="max-width: 240px;">
+            <label for="ev-capacity" class="field-label">Лимит участников</label>
+            <input id="ev-capacity" type="number" name="capacity" class="field" min="1" value="50" required>
+          </div>
+
+          <div class="form-group">
+            <label for="ev-description" class="field-label">Описание</label>
+            <textarea id="ev-description" name="description" class="textarea-field" placeholder="Программа, спикеры и что взять с собой..." required></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="ev-image" class="field-label">Постер мероприятия (необязательно)</label>
+
+            <!-- Shown only when $mode === 'edit' && !empty($event['image_path']) -->
+            <div class="current-poster mockup-state" data-state-group="admin_event_form" data-state="edit" hidden>
+              <div class="current-poster__thumb">
+                <svg viewBox="0 0 160 90" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                  <rect width="160" height="90" fill="#F5F5F7"/>
+                  <circle cx="115" cy="45" r="24" stroke="#111111" stroke-width="1.5"/>
+                  <circle cx="115" cy="45" r="12" fill="#111111"/>
+                </svg>
+              </div>
+              <div>
+                <div class="cell-primary">Текущий постер загружен</div>
+                <div class="cell-sub">Оставьте поле ниже пустым, чтобы сохранить его.</div>
+              </div>
+            </div>
+
+            <div class="file-upload">
+              <input id="ev-image" type="file" name="image" accept="image/jpeg,image/png,image/webp">
+              <p class="field-hint" style="margin: 6px 0 0;">Форматы: JPG, PNG, WebP · до 2 МБ</p>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn--prominent" id="admin-form-submit">Опубликовать событие</button>
+            <a href="index.php?page=admin" class="btn btn--outline">Отмена</a>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         SCREEN 9: views/admin/registrations.php
+         ROUTE: GET index.php?page=admin_registrations&id={id}
+         VARS: $event (array), $registrations (array)
+         ===================================================================== -->
+    <div class="mockup-screen page-enter" data-screen="admin_registrations" data-view="views/admin/registrations.php" hidden>
+      <a href="index.php?page=admin" class="back-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+        Назад в админ-панель
+      </a>
+
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">Список участников</span>
+          <h1 class="t-title-1">Архитектура веб-приложений на PHP 8</h1>
+          <p class="t-subhead" style="margin-top: 4px;">18 дек 2026, 18:30 · Аудитория 304 · Записалось: <span class="t-num">34 / 50</span></p>
+        </div>
+        <a href="index.php?page=event_details&id=1" class="btn btn--outline">Открыть страницу события</a>
+      </div>
+
+      <!-- State A: Has registrations -->
+      <div class="mockup-state" data-state-group="admin_registrations" data-state="populated">
+        <div class="table-card">
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Участник</th>
+                  <th>Email</th>
+                  <th>Дата записи</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="t-num">1</td>
+                  <td class="cell-primary">Алина Садыкова</td>
+                  <td>alina@events.local</td>
+                  <td class="t-num">12 дек 2026, 11:14</td>
+                </tr>
+                <tr>
+                  <td class="t-num">2</td>
+                  <td class="cell-primary">Тимур Касымов</td>
+                  <td>timur.k@university.edu</td>
+                  <td class="t-num">12 дек 2026, 14:40</td>
+                </tr>
+                <tr>
+                  <td class="t-num">3</td>
+                  <td class="cell-primary">Данияр Бектуров</td>
+                  <td>daniyar@university.edu</td>
+                  <td class="t-num">13 дек 2026, 09:05</td>
+                </tr>
+                <tr>
+                  <td class="t-num">4</td>
+                  <td class="cell-primary">Мадина Осмонова</td>
+                  <td>madina.o@university.edu</td>
+                  <td class="t-num">14 дек 2026, 13:22</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- State B: Empty registrations -->
+      <div class="mockup-state" data-state-group="admin_registrations" data-state="empty" hidden>
+        <div class="empty-state">
+          <div class="empty-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+              <circle cx="9" cy="7" r="4"/>
+            </svg>
+          </div>
+          <h2 class="t-title-3">Пока никто не записался</h2>
+          <p>Как только пользователи зарегистрируются на мероприятие, их список появится здесь.</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- =========================================================================
+     VIEW: views/layouts/footer.php
+     ========================================================================= -->
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <span>© 2026 EventTracker · Учебный проект (PHP 8 + MySQL)</span>
+    <div class="footer-links">
+      <a href="index.php?page=home">Главная</a>
+      <a href="index.php?page=events">Каталог</a>
+      <a href="index.php?page=login" data-role-visible="guest">Войти</a>
+      <a href="index.php?page=my_events" data-role-visible="user,admin" hidden>Мои записи</a>
+    </div>
+  </div>
+</footer>
+
+<!-- Mobile iOS-style floating tab bar (hidden on >= 768px) -->
+<nav class="tabbar glass" aria-label="Быстрая навигация">
+  <a href="index.php?page=home" class="tab" data-nav-page="home" aria-current="page">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+    Главная
+  </a>
+  <a href="index.php?page=events" class="tab" data-nav-page="events">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="4"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+    Каталог
+  </a>
+  <a href="index.php?page=login" class="tab" data-nav-page="login" data-role-visible="guest">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.8-4 14.2-4 16 0"/></svg>
+    Войти
+  </a>
+  <a href="index.php?page=my_events" class="tab" data-nav-page="my_events" data-role-visible="user,admin" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+    Записи
+  </a>
+  <a href="index.php?page=admin" class="tab" data-nav-page="admin" data-role-visible="admin" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+    Админ
+  </a>
+</nav>
+
+<script>
+  (function () {
+    const state = {
+      screen: 'home',
+      role: 'guest',
+      flash: 'none',
+      screenStates: {
+        events: 'populated',
+        details: 'available',
+        login: 'normal',
+        register: 'normal',
+        my_events: 'populated',
+        admin_event_form: 'create',
+        admin_registrations: 'populated'
+      }
+    };
+
+    const contextualConfig = {
+      events: [
+        { key: 'populated', label: 'Есть события' },
+        { key: 'empty', label: 'Ничего не найдено' }
+      ],
+      event_details: [
+        { key: 'available', label: 'Доступно (User)' },
+        { key: 'registered', label: 'Вы записаны' },
+        { key: 'full', label: 'Мест нет' }
+      ],
+      login: [
+        { key: 'normal', label: 'Обычная форма' },
+        { key: 'errors', label: 'Ошибки ($errors)' }
+      ],
+      register: [
+        { key: 'normal', label: 'Обычная форма' },
+        { key: 'errors', label: 'Ошибки ($errors)' }
+      ],
+      my_events: [
+        { key: 'populated', label: 'Есть записи' },
+        { key: 'empty', label: 'Пусто' }
+      ],
+      admin_event_form: [
+        { key: 'create', label: "Создание ($mode='create')" },
+        { key: 'edit', label: "Редактирование ($mode='edit')" }
+      ],
+      admin_registrations: [
+        { key: 'populated', label: 'Есть участники' },
+        { key: 'empty', label: 'Пусто' }
+      ]
+    };
+
+    const routeMap = {
+      home: 'home',
+      events: 'events',
+      event_details: 'event_details',
+      login: 'login',
+      register: 'register',
+      my_events: 'my_events',
+      admin: 'admin',
+      admin_event_create: 'admin_event_form',
+      admin_event_edit: 'admin_event_form',
+      admin_registrations: 'admin_registrations'
+    };
+
+    function renderRole() {
+      document.querySelectorAll('[data-role-visible]').forEach(el => {
+        const roles = el.getAttribute('data-role-visible').split(',');
+        el.hidden = !roles.includes(state.role);
+      });
+      const userName = document.getElementById('header-user-name');
+      if (userName) {
+        userName.textContent = state.role === 'admin' ? 'Администратор' : 'Алина Садыкова';
+      }
+      document.querySelectorAll('[data-set-role]').forEach(btn => {
+        btn.setAttribute('aria-pressed', String(btn.getAttribute('data-set-role') === state.role));
+      });
+    }
+
+    function renderFlash() {
+      const okEl = document.getElementById('flash-success');
+      const errEl = document.getElementById('flash-error');
+      okEl.hidden = state.flash !== 'success';
+      errEl.hidden = state.flash !== 'error';
+      document.querySelectorAll('[data-set-flash]').forEach(btn => {
+        btn.setAttribute('aria-pressed', String(btn.getAttribute('data-set-flash') === state.flash));
+      });
+    }
+
+    function renderScreenStates() {
+      const groupMap = {
+        events: 'events',
+        event_details: 'details',
+        login: 'login',
+        register: 'register',
+        my_events: 'my_events',
+        admin_event_form: 'admin_event_form',
+        admin_registrations: 'admin_registrations'
+      };
+      const group = groupMap[state.screen];
+      if (group) {
+        const activeState = state.screenStates[group];
+        document.querySelectorAll('[data-state-group="' + group + '"]').forEach(el => {
+          el.hidden = el.getAttribute('data-state') !== activeState;
+        });
+      }
+
+      // Sync events count label
+      const countLabel = document.getElementById('events-count-label');
+      if (countLabel) {
+        countLabel.textContent = state.screenStates.events === 'empty' ? 'Найдено: 0' : 'Найдено: 6';
+      }
+
+      // Sync admin form create vs edit
+      if (state.screen === 'admin_event_form') {
+        const isEdit = state.screenStates.admin_event_form === 'edit';
+        document.getElementById('admin-form-eyebrow').textContent = isEdit
+          ? "Редактирование ($mode = 'edit')"
+          : "Новое мероприятие ($mode = 'create')";
+        document.getElementById('admin-form-title').textContent = isEdit
+          ? 'Редактировать событие'
+          : 'Создать событие';
+        document.getElementById('admin-form-submit').textContent = isEdit
+          ? 'Сохранить изменения'
+          : 'Опубликовать событие';
+        document.getElementById('ev-title').value = isEdit ? 'Архитектура веб-приложений на PHP 8' : '';
+        document.getElementById('ev-category').value = isEdit ? 'Разработка' : '';
+        document.getElementById('ev-date').value = isEdit ? '2026-12-18T18:30' : '';
+        document.getElementById('ev-location').value = isEdit ? 'Аудитория 304, Главный корпус' : '';
+        document.getElementById('ev-organizer').value = isEdit ? 'Кафедра ПИ' : '';
+        document.getElementById('ev-capacity').value = isEdit ? '50' : '50';
+        document.getElementById('ev-description').value = isEdit
+          ? 'Разберём паттерны маршрутизации, работу с PDO без ORM и защиту приложений от XSS и SQL-инъекций.'
+          : '';
+      }
+
+      renderContextualControls();
+    }
+
+    function renderContextualControls() {
+      const host = document.getElementById('contextual-controls');
+      host.innerHTML = '';
+      const items = contextualConfig[state.screen];
+      if (!items) {
+        const span = document.createElement('span');
+        span.style.color = 'rgba(245,245,247,0.55)';
+        span.textContent = 'Стандартный вид';
+        host.appendChild(span);
+        return;
+      }
+
+      const groupKey = state.screen === 'event_details' ? 'details' : state.screen;
+      items.forEach(item => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'preview-btn';
+        btn.textContent = item.label;
+        btn.setAttribute('aria-pressed', String(state.screenStates[groupKey] === item.key));
+        btn.addEventListener('click', () => {
+          state.screenStates[groupKey] = item.key;
+          if (state.screen === 'event_details' && state.role === 'guest') {
+            state.role = 'user';
+            renderRole();
+          }
+          renderScreenStates();
+        });
+        host.appendChild(btn);
+      });
+    }
+
+    function renderScreen() {
+      document.querySelectorAll('.mockup-screen').forEach(el => {
+        el.hidden = el.getAttribute('data-screen') !== state.screen;
+      });
+      document.querySelectorAll('[data-go-screen]').forEach(btn => {
+        btn.setAttribute('aria-pressed', String(btn.getAttribute('data-go-screen') === state.screen));
+      });
+      const navTarget = state.screen.startsWith('admin') ? 'admin' : state.screen;
+      document.querySelectorAll('[data-nav-page]').forEach(link => {
+        if (link.getAttribute('data-nav-page') === navTarget) {
+          link.setAttribute('aria-current', 'page');
+        } else {
+          link.removeAttribute('aria-current');
+        }
+      });
+      renderScreenStates();
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+
+    // Preview bar bindings
+    document.querySelectorAll('[data-go-screen]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.screen = btn.getAttribute('data-go-screen');
+        if (state.screen === 'my_events' && state.role === 'guest') {
+          state.role = 'user';
+          renderRole();
+        }
+        if (state.screen.startsWith('admin') && state.role !== 'admin') {
+          state.role = 'admin';
+          renderRole();
+        }
+        renderScreen();
+      });
+    });
+
+    document.querySelectorAll('[data-set-role]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.role = btn.getAttribute('data-set-role');
+        renderRole();
+      });
+    });
+
+    document.querySelectorAll('[data-set-flash]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.flash = btn.getAttribute('data-set-flash');
+        renderFlash();
+      });
+    });
+
+    // Intercept index.php?... links and form submits in prototype mode
+    document.addEventListener('click', e => {
+      const link = e.target.closest('a[href^="index.php"]');
+      if (!link) return;
+      e.preventDefault();
+      const url = new URL(link.getAttribute('href'), 'http://localhost');
+      const page = url.searchParams.get('page') || 'home';
+      const targetScreen = routeMap[page];
+      if (!targetScreen) return;
+
+      if (page === 'admin_event_edit') {
+        state.screenStates.admin_event_form = 'edit';
+        state.role = 'admin';
+      } else if (page === 'admin_event_create') {
+        state.screenStates.admin_event_form = 'create';
+        state.role = 'admin';
+      } else if (page === 'admin' || page === 'admin_registrations') {
+        state.role = 'admin';
+      } else if (page === 'my_events' && state.role === 'guest') {
+        state.role = 'user';
+      }
+
+      state.screen = targetScreen;
+      renderRole();
+      renderScreen();
+    });
+
+    document.addEventListener('submit', e => {
+      const form = e.target.closest('form[action^="index.php"]');
+      if (!form) return;
+      e.preventDefault();
+      const url = new URL(form.getAttribute('action'), 'http://localhost');
+      const page = url.searchParams.get('page') || 'events';
+      if (page === 'logout') {
+        state.role = 'guest';
+        state.screen = 'home';
+        state.flash = 'success';
+      } else if (page === 'register_event') {
+        state.screenStates.details = 'registered';
+        state.flash = 'success';
+      } else if (page === 'cancel_registration') {
+        state.screenStates.details = 'available';
+        state.flash = 'success';
+      } else if (page === 'login' || page === 'register') {
+        state.role = 'user';
+        state.screen = 'home';
+        state.flash = 'success';
+      } else if (routeMap[page]) {
+        state.screen = routeMap[page];
+      }
+      renderRole();
+      renderFlash();
+      renderScreen();
+    });
+
+    renderRole();
+    renderFlash();
+    renderScreen();
+  })();
+</script>
+</body>
+</html>
