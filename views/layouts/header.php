@@ -61,6 +61,20 @@ if (!function_exists('format_seats_left')) {
     }
 }
 
+if (!function_exists('is_event_past')) {
+    /**
+     * Проверяет, прошла ли уже дата проведения мероприятия.
+     */
+    function is_event_past(?string $rawDate): bool
+    {
+        if ($rawDate === null || trim($rawDate) === '') {
+            return false;
+        }
+        $timestamp = strtotime($rawDate);
+        return $timestamp !== false && $timestamp < time();
+    }
+}
+
 $isLoggedIn = is_array($currentUser ?? null);
 $isUserAdmin = $isLoggedIn && (($currentUser['role'] ?? '') === 'admin');
 $flashData = is_array($flash ?? null) ? $flash : null;

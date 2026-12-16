@@ -2,19 +2,22 @@
 declare(strict_types=1);
 
 $events = is_array($events ?? null) ? $events : [];
+$categories = is_array($categories ?? null) ? $categories : [];
+$filters = is_array($filters ?? null) ? $filters : [];
+
+$currentQ = (string) ($filters['q'] ?? '');
+$currentCategory = (string) ($filters['category'] ?? '');
+$currentStatus = (string) ($filters['status'] ?? '');
+$currentAvailability = (string) ($filters['availability'] ?? '');
+$currentSort = (string) ($filters['sort'] ?? 'date_asc');
+$hasActiveFilters = $currentQ !== '' || $currentCategory !== '' || $currentStatus !== '' || $currentAvailability !== '' || $currentSort !== 'date_asc';
 
 $totalEvents = count($events);
 $totalRegistered = 0;
 $totalCapacity = 0;
-$hasUnlimited = false;
 foreach ($events as $item) {
     $totalRegistered += (int) ($item['registered_count'] ?? 0);
-    $cap = (int) ($item['capacity'] ?? 0);
-    if ($cap === 0) {
-        $hasUnlimited = true;
-    } else {
-        $totalCapacity += $cap;
-    }
+    $totalCapacity += (int) ($item['capacity'] ?? 0);
 }
 ?>
 <section class="page-enter">
@@ -41,10 +44,73 @@ foreach ($events as $item) {
             <div class="stat-card__label"><?= e(t('admin.stat_regs')) ?></div>
         </div>
         <div class="stat-card">
-            <div class="stat-card__value"><?= $totalCapacity ?><?= $hasUnlimited ? ' + ∞' : '' ?></div>
+            <div class="stat-card__value"><?= $totalCapacity ?></div>
             <div class="stat-card__label"><?= e(t('admin.stat_cap')) ?></div>
         </div>
     </div>
+
+    <form action="index.php" method="GET" class="filter-bar" role="search" aria-label="<?= e(t('admin.filter_aria')) ?>">
+        <input type="hidden" name="page" value="admin">
+        <div class="filter-grid filter-grid--admin">
+            <div class="form-group">
+                <label for="admin-filter-q" class="field-label"><?= e(t('events.search_label')) ?></label>
+                <input
+                    id="admin-filter-q"
+                    type="search"
+                    name="q"
+                    class="field"
+                    placeholder="<?= e(t('admin.filter_q_ph')) ?>"
+                    value="<?= e($currentQ) ?>"
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="admin-filter-category" class="field-label"><?= e(t('events.category_label')) ?></label>
+                <select id="admin-filter-category" name="category" class="select-field">
+                    <option value=""><?= e(t('events.category_all')) ?></option>
+                    <?php foreach ($categories as $cat): ?>
+                        <?php $catStr = (string) $cat; ?>
+                        <option value="<?= e($catStr) ?>"<?= $currentCategory === $catStr ? ' selected' : '' ?>>
+                            <?= e(translate_category($catStr)) ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="admin-filter-status" class="field-label"><?= e(t('admin.filter_status_label')) ?></label>
+                <select id="admin-filter-status" name="status" class="select-field">
+                    <option value=""<?= $currentStatus === '' ? ' selected' : '' ?>><?= e(t('admin.filter_status_all')) ?></option>
+                    <option value="upcoming"<?= $currentStatus === 'upcoming' ? ' selected' : '' ?>><?= e(t('admin.filter_status_upcoming')) ?></option>
+                    <option value="past"<?= $currentStatus === 'past' ? ' selected' : '' ?>><?= e(t('admin.filter_status_past')) ?></option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="admin-filter-availability" class="field-label"><?= e(t('admin.filter_avail_label')) ?></label>
+                <select id="admin-filter-availability" name="availability" class="select-field">
+                    <option value=""<?= $currentAvailability === '' ? ' selected' : '' ?>><?= e(t('admin.filter_avail_all')) ?></option>
+                    <option value="available"<?= $currentAvailability === 'available' ? ' selected' : '' ?>><?= e(t('admin.filter_avail_open')) ?></option>
+                    <option value="full"<?= $currentAvailability === 'full' ? ' selected' : '' ?>><?= e(t('admin.filter_avail_full')) ?></option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="admin-filter-sort" class="field-label"><?= e(t('events.sort_label')) ?></label>
+                <select id="admin-filter-sort" name="sort" class="select-field">
+                    <option value="date_asc"<?= $currentSort === 'date_asc' ? ' selected' : '' ?>><?= e(t('events.sort_date_asc')) ?></option>
+                    <option value="date_desc"<?= $currentSort === 'date_desc' ? ' selected' : '' ?>><?= e(t('events.sort_date_desc')) ?></option>
+                    <option value="popular_desc"<?= $currentSort === 'popular_desc' ? ' selected' : '' ?>><?= e(t('admin.sort_popular')) ?></option>
+                    <option value="title_asc"<?= $currentSort === 'title_asc' ? ' selected' : '' ?>><?= e(t('events.sort_title_asc')) ?></option>
+                </select>
+            </div>
+
+            <div class="filter-actions">
+                <button type="submit" class="btn btn--prominent"><?= e(t('events.apply')) ?></button>
+                <a href="index.php?page=admin" class="btn btn--outline"><?= e(t('events.reset')) ?></a>
+            </div>
+        </div>
+    </form>
 
     <?php if (empty($events)): ?>
         <div class="empty-state">
@@ -54,9 +120,15 @@ foreach ($events as $item) {
                     <path d="M16 2v4M8 2v4M3 10h18"/>
                 </svg>
             </div>
-            <h2 class="t-title-3"><?= e(t('admin.empty_title')) ?></h2>
-            <p><?= e(t('admin.empty_text')) ?></p>
-            <a href="index.php?page=admin_event_create" class="btn btn--prominent"><?= e(t('admin.create_btn')) ?></a>
+            <?php if ($hasActiveFilters): ?>
+                <h2 class="t-title-3"><?= e(t('admin.empty_filtered_title')) ?></h2>
+                <p><?= e(t('admin.empty_filtered_text')) ?></p>
+                <a href="index.php?page=admin" class="btn btn--prominent"><?= e(t('events.reset_filters')) ?></a>
+            <?php else: ?>
+                <h2 class="t-title-3"><?= e(t('admin.empty_title')) ?></h2>
+                <p><?= e(t('admin.empty_text')) ?></p>
+                <a href="index.php?page=admin_event_create" class="btn btn--prominent"><?= e(t('admin.create_btn')) ?></a>
+            <?php endif; ?>
         </div>
     <?php else: ?>
         <div class="table-card">
@@ -78,9 +150,9 @@ foreach ($events as $item) {
                             $eventId = (int) ($event['id'] ?? 0);
                             $registeredCount = (int) ($event['registered_count'] ?? 0);
                             $capacity = (int) ($event['capacity'] ?? 0);
-                            $isUnlimited = $capacity === 0;
-                            $isFull = !$isUnlimited && $registeredCount >= $capacity;
+                            $isFull = $registeredCount >= $capacity;
                             $categoryRaw = (string) ($event['category'] ?? '');
+                            $isPast = function_exists('is_event_past') && is_event_past((string) ($event['event_date'] ?? ''));
                             ?>
                             <tr>
                                 <td>
@@ -96,11 +168,14 @@ foreach ($events as $item) {
                                 <td>
                                     <span class="badge"><?= e(translate_category($categoryRaw)) ?></span>
                                 </td>
-                                <td class="t-num"><?= e(format_event_date((string) ($event['event_date'] ?? ''), true)) ?></td>
                                 <td class="t-num">
-                                    <?php if ($isUnlimited): ?>
-                                        <span class="badge badge--success"><?= $registeredCount ?> / ∞</span>
-                                    <?php elseif ($isFull): ?>
+                                    <?= e(format_event_date((string) ($event['event_date'] ?? ''), true)) ?>
+                                    <?php if ($isPast): ?>
+                                        <span class="badge badge--muted" style="margin-left: 6px;"><?= e(t('event.status_past')) ?></span>
+                                    <?php endif; ?>
+                                </td>
+                                <td class="t-num">
+                                    <?php if ($isFull): ?>
                                         <span class="badge badge--danger"><?= $registeredCount ?> / <?= $capacity ?></span>
                                     <?php else: ?>
                                         <?= $registeredCount ?> / <?= $capacity ?>

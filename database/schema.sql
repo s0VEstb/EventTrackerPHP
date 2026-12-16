@@ -33,6 +33,14 @@ CREATE TABLE events (
     organizer_name VARCHAR(150) NOT NULL,
     capacity INT NOT NULL DEFAULT 50,
     description TEXT NOT NULL,
+    title_ky VARCHAR(180) DEFAULT NULL,
+    location_ky VARCHAR(255) DEFAULT NULL,
+    organizer_name_ky VARCHAR(150) DEFAULT NULL,
+    description_ky TEXT DEFAULT NULL,
+    title_tr VARCHAR(180) DEFAULT NULL,
+    location_tr VARCHAR(255) DEFAULT NULL,
+    organizer_name_tr VARCHAR(150) DEFAULT NULL,
+    description_tr TEXT DEFAULT NULL,
     image_path VARCHAR(255) DEFAULT NULL,
     created_by INT NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -64,7 +72,7 @@ INSERT INTO events (id, title, category, event_date, location, organizer_name, c
 (5, 'Хакатон OpenCampus 2026', 'Хакатон', '2026-12-24 10:00:00', 'Актовый зал', 'Студенческий IT-клуб', 80, '48-часовой командный марафон по созданию цифровых сервисов для кампуса. Команды до 3 человек.', 'assets/posters/event-5.svg', 1),
 (6, 'Воркшоп по SQL и индексам MySQL', 'Разработка', '2026-12-28 17:00:00', 'Лаборатория БД 210', 'DataCraft Lab', 40, 'Практика оптимизации запросов, проектирования внешних ключей, составных индексов и анализа EXPLAIN на реальных таблицах.', 'assets/posters/event-6.svg', 1),
 (7, 'Вечер продуктового дизайна и портфолио', 'Дизайн', '2027-01-12 19:00:00', 'Коворкинг «Точка»', 'Студенческая студия', 60, 'Открытый разбор студенческих портфолио, адаптивных сеток и дизайн-систем вместе с практикующими дизайнерами.', 'assets/posters/event-7.svg', 1),
-(8, 'Карьерный форум разработчиков 2027', 'Карьера', '2027-02-20 14:00:00', 'Конференц-холл А', 'Центр карьеры', 0, 'Встреча с тимлидами локальных IT-компаний, мок-собеседования, разбор резюме и открытые стажировки для студентов. Вход свободный, без ограничения по местам.', 'assets/posters/event-8.svg', 1);
+(8, 'Карьерный форум разработчиков 2027', 'Карьера', '2027-02-20 14:00:00', 'Конференц-холл А', 'Центр карьеры', 120, 'Встреча с тимлидами локальных IT-компаний, мок-собеседования, разбор резюме и открытые стажировки для студентов.', 'assets/posters/event-8.svg', 1);
 
 -- Тестовые записи на мероприятия (включая заполнение события #4 до capacity = 2)
 INSERT INTO registrations (user_id, event_id, registered_at) VALUES

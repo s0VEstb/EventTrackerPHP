@@ -36,6 +36,7 @@ $myEvents = is_array($myEvents ?? null) ? $myEvents : [];
                 $timeStamp = strtotime((string) ($event['event_date'] ?? ''));
                 $timeOnly = $timeStamp !== false ? date('H:i', $timeStamp) : '';
                 $categoryRaw = (string) ($event['category'] ?? '');
+                $isPast = is_event_past((string) ($event['event_date'] ?? ''));
                 ?>
                 <div class="ticket-row">
                     <div class="ticket-main">
@@ -62,10 +63,14 @@ $myEvents = is_array($myEvents ?? null) ? $myEvents : [];
 
                     <div class="ticket-actions">
                         <a href="<?= e($detailsUrl) ?>" class="btn btn--tinted btn--sm"><?= e(t('my.details_btn')) ?></a>
-                        <form action="index.php?page=cancel_registration" method="POST">
-                            <input type="hidden" name="event_id" value="<?= $eventId ?>">
-                            <button type="submit" class="btn btn--destructive-ghost btn--sm"><?= e(t('my.cancel_btn')) ?></button>
-                        </form>
+                        <?php if ($isPast): ?>
+                            <span class="badge badge--muted"><?= e(t('my.status_past')) ?></span>
+                        <?php else: ?>
+                            <form action="index.php?page=cancel_registration" method="POST">
+                                <input type="hidden" name="event_id" value="<?= $eventId ?>">
+                                <button type="submit" class="btn btn--destructive-ghost btn--sm"><?= e(t('my.cancel_btn')) ?></button>
+                            </form>
+                        <?php endif; ?>
                     </div>
                 </div>
             <?php endforeach; ?>

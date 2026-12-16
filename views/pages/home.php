@@ -51,14 +51,14 @@ $isLoggedIn = is_array($currentUser ?? null);
                     $eventId = (int) ($event['id'] ?? 0);
                     $registered = (int) ($event['registered_count'] ?? 0);
                     $capacity = (int) ($event['capacity'] ?? 0);
-                    $isUnlimited = $capacity === 0;
-                    $seatsLeft = $isUnlimited ? 1 : max(0, $capacity - $registered);
-                    $fillPercent = (!$isUnlimited && $capacity > 0)
+                    $seatsLeft = max(0, $capacity - $registered);
+                    $fillPercent = $capacity > 0
                         ? min(100, (int) round(($registered / $capacity) * 100))
-                        : 0;
+                        : 100;
                     $imagePath = trim((string) ($event['image_path'] ?? ''));
                     $detailsUrl = 'index.php?page=event_details&id=' . $eventId;
                     $categoryRaw = (string) ($event['category'] ?? '');
+                    $isPast = is_event_past((string) ($event['event_date'] ?? ''));
                     ?>
                     <article class="event-card">
                         <?php if ($imagePath !== ''): ?>
@@ -99,23 +99,17 @@ $isLoggedIn = is_array($currentUser ?? null);
                                         <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
                                         <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
                                     </svg>
-                                    <?php if ($isUnlimited): ?>
-                                        <?= e(t('event.participants_unlimited', ['registered' => $registered])) ?>
-                                    <?php else: ?>
-                                        <?= e(t('event.participants_count', ['registered' => $registered, 'capacity' => $capacity])) ?>
-                                    <?php endif; ?>
+                                    <?= e(t('event.participants_count', ['registered' => $registered, 'capacity' => $capacity])) ?>
                                 </span>
                             </div>
 
-                            <?php if (!$isUnlimited): ?>
-                                <div class="capacity-bar" aria-hidden="true">
-                                    <div class="capacity-bar__fill" style="width: <?= $fillPercent ?>%;"></div>
-                                </div>
-                            <?php endif; ?>
+                            <div class="capacity-bar" aria-hidden="true">
+                                <div class="capacity-bar__fill" style="width: <?= $fillPercent ?>%;"></div>
+                            </div>
 
                             <div class="event-footer">
-                                <?php if ($isUnlimited): ?>
-                                    <span class="badge badge--success"><?= e(t('event.unlimited_open')) ?></span>
+                                <?php if ($isPast): ?>
+                                    <span class="badge badge--muted"><?= e(t('event.status_past')) ?></span>
                                 <?php elseif ($seatsLeft <= 0): ?>
                                     <span class="badge badge--danger"><?= e(t('event.seats_none')) ?></span>
                                 <?php else: ?>

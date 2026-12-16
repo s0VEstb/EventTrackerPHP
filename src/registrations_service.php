@@ -16,12 +16,18 @@ function register_for_event(PDO $pdo, int $userId, int $eventId): array
     try {
         $pdo->beginTransaction();
 
-        $eventStmt = $pdo->prepare('SELECT id, capacity FROM events WHERE id = :id FOR UPDATE');
+        $eventStmt = $pdo->prepare('SELECT id, capacity, event_date FROM events WHERE id = :id FOR UPDATE');
         $eventStmt->execute([':id' => $eventId]);
         $event = $eventStmt->fetch();
         if ($event === false) {
             $pdo->rollBack();
             return ['ok' => false, 'message' => t('reg_srv.not_found')];
+        }
+
+        $eventTimestamp = strtotime((string) $event['event_date']);
+        if ($eventTimestamp !== false && $eventTimestamp < time()) {
+            $pdo->rollBack();
+            return ['ok' => false, 'message' => t('reg_srv.past')];
         }
 
         $dupStmt = $pdo->prepare(
@@ -34,13 +40,11 @@ function register_for_event(PDO $pdo, int $userId, int $eventId): array
         }
 
         $capacity = (int) $event['capacity'];
-        if ($capacity > 0) {
-            $countStmt = $pdo->prepare('SELECT COUNT(*) FROM registrations WHERE event_id = :event_id');
-            $countStmt->execute([':event_id' => $eventId]);
-            if ((int) $countStmt->fetchColumn() >= $capacity) {
-                $pdo->rollBack();
-                return ['ok' => false, 'message' => t('reg_srv.full')];
-            }
+        $countStmt = $pdo->prepare('SELECT COUNT(*) FROM registrations WHERE event_id = :event_id');
+        $countStmt->execute([':event_id' => $eventId]);
+        if ((int) $countStmt->fetchColumn() >= $capacity) {
+            $pdo->rollBack();
+            return ['ok' => false, 'message' => t('reg_srv.full')];
         }
 
         $insertStmt = $pdo->prepare(
@@ -65,6 +69,16 @@ function cancel_registration(PDO $pdo, int $userId, int $eventId): bool
 {
     if ($userId <= 0 || $eventId <= 0) {
         return false;
+    }
+
+    $eventStmt = $pdo->prepare('SELECT event_date FROM events WHERE id = :id LIMIT 1');
+    $eventStmt->execute([':id' => $eventId]);
+    $eventDate = $eventStmt->fetchColumn();
+    if ($eventDate !== false) {
+        $eventTimestamp = strtotime((string) $eventDate);
+        if ($eventTimestamp !== false && $eventTimestamp < time()) {
+            return false;
+        }
     }
 
     $stmt = $pdo->prepare('DELETE FROM registrations WHERE user_id = :user_id AND event_id = :event_id');
@@ -114,18 +128,33 @@ function get_user_registrations(PDO $pdo, int $userId): array
 }
 
 /**
- * Returns participants registered for a specific event.
+ * Returns participants registered for a specific event with optional search and sorting.
  */
-function get_event_registrations(PDO $pdo, int $eventId): array
+function get_event_registrations(PDO $pdo, int $eventId, array $filters = []): array
 {
-    $stmt = $pdo->prepare(
-        'SELECT u.id, u.full_name, u.email, r.registered_at
-         FROM registrations r
-         INNER JOIN users u ON u.id = r.user_id
-         WHERE r.event_id = :event_id
-         ORDER BY r.registered_at DESC, r.id DESC'
-    );
-    $stmt->execute([':event_id' => $eventId]);
+    $sql = 'SELECT u.id, u.full_name, u.email, r.registered_at
+            FROM registrations r
+            INNER JOIN users u ON u.id = r.user_id
+            WHERE r.event_id = :event_id';
+    $params = [':event_id' => $eventId];
+
+    $q = trim((string) ($filters['q'] ?? ''));
+    if ($q !== '') {
+        $like = '%' . $q . '%';
+        $sql .= ' AND (u.full_name LIKE :q_name OR u.email LIKE :q_email)';
+        $params[':q_name'] = $like;
+        $params[':q_email'] = $like;
+    }
+
+    $orderBy = match ((string) ($filters['sort'] ?? 'newest')) {
+        'oldest' => 'r.registered_at ASC, r.id ASC',
+        'name_asc' => 'u.full_name ASC, r.id DESC',
+        default => 'r.registered_at DESC, r.id DESC',
+    };
+    $sql .= ' ORDER BY ' . $orderBy;
+
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute($params);
 
     return $stmt->fetchAll();
 }

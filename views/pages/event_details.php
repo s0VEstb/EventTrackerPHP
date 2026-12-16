@@ -9,9 +9,9 @@ $isLoggedIn = is_array($currentUser ?? null);
 $eventId = (int) ($event['id'] ?? 0);
 $registered = (int) ($event['registered_count'] ?? 0);
 $capacity = (int) ($event['capacity'] ?? 0);
-$isUnlimited = $capacity === 0;
-$seatsLeft = $isUnlimited ? 1 : max(0, $capacity - $registered);
-$isFull = !$isUnlimited && $seatsLeft <= 0;
+$seatsLeft = max(0, $capacity - $registered);
+$isFull = $seatsLeft <= 0;
+$isPast = is_event_past((string) ($event['event_date'] ?? ''));
 $imagePath = trim((string) ($event['image_path'] ?? ''));
 $categoryRaw = (string) ($event['category'] ?? '');
 ?>
@@ -65,17 +65,29 @@ $categoryRaw = (string) ($event['category'] ?? '');
                 <div class="info-row">
                     <span class="info-row__label"><?= e(t('details.participants')) ?></span>
                     <span class="info-row__value">
-                        <?php if ($isUnlimited): ?>
-                            <?= e(t('details.unlimited_value', ['registered' => $registered])) ?>
-                        <?php else: ?>
-                            <?= $registered ?> / <?= $capacity ?>
-                        <?php endif; ?>
+                        <?= $registered ?> / <?= $capacity ?>
                     </span>
                 </div>
             </div>
 
             <div class="card">
-                <?php if (!$isLoggedIn): ?>
+                <?php if ($isPast && $isLoggedIn && $isRegistered): ?>
+                    <span class="status-pill status-pill--registered">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M5 13l4 4L19 7"/>
+                        </svg>
+                        <?= e(t('details.past_registered_badge')) ?>
+                    </span>
+                    <p class="t-subhead" style="margin-bottom: var(--space-4);"><?= e(t('details.past_registered_text')) ?></p>
+                    <button type="button" class="btn btn--tinted btn--block" disabled><?= e(t('details.past_btn')) ?></button>
+
+                <?php elseif ($isPast): ?>
+                    <span class="badge badge--muted" style="margin-bottom: var(--space-3);"><?= e(t('details.past_badge')) ?></span>
+                    <h2 class="t-title-3" style="margin-bottom: 6px;"><?= e(t('details.past_title')) ?></h2>
+                    <p class="t-subhead" style="margin-bottom: var(--space-4);"><?= e(t('details.past_text')) ?></p>
+                    <button type="button" class="btn btn--tinted btn--block" disabled><?= e(t('details.past_btn')) ?></button>
+
+                <?php elseif (!$isLoggedIn): ?>
                     <?php if ($isFull): ?>
                         <span class="status-pill status-pill--full">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -89,11 +101,7 @@ $categoryRaw = (string) ($event['category'] ?? '');
                     <?php else: ?>
                         <h2 class="t-title-3" style="margin-bottom: 6px;"><?= e(t('details.guest_title')) ?></h2>
                         <p class="t-subhead" style="margin-bottom: var(--space-4);">
-                            <?php if ($isUnlimited): ?>
-                                <?= e(t('details.guest_text_unlimited')) ?>
-                            <?php else: ?>
-                                <?= e(t('details.guest_text_limited', ['seats' => format_seats_left($seatsLeft)])) ?>
-                            <?php endif; ?>
+                            <?= e(t('details.guest_text_limited', ['seats' => format_seats_left($seatsLeft)])) ?>
                         </p>
                         <a href="index.php?page=login" class="btn btn--prominent btn--block"><?= e(t('details.guest_btn')) ?></a>
                     <?php endif; ?>
@@ -125,11 +133,7 @@ $categoryRaw = (string) ($event['category'] ?? '');
                 <?php else: ?>
                     <h2 class="t-title-3" style="margin-bottom: 6px;"><?= e(t('details.open_title')) ?></h2>
                     <p class="t-subhead" style="margin-bottom: var(--space-4);">
-                        <?php if ($isUnlimited): ?>
-                            <?= e(t('details.open_text_unlimited')) ?>
-                        <?php else: ?>
-                            <?= e(t('details.open_text_limited', ['seats' => format_seats_left($seatsLeft)])) ?>
-                        <?php endif; ?>
+                        <?= e(t('details.open_text_limited', ['seats' => format_seats_left($seatsLeft)])) ?>
                     </p>
                     <form action="index.php?page=register_event" method="POST">
                         <input type="hidden" name="event_id" value="<?= $eventId ?>">

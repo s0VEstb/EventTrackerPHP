@@ -2,6 +2,13 @@
 
 declare(strict_types=1);
 
+$appTz = getenv('TZ');
+date_default_timezone_set(
+    is_string($appTz) && $appTz !== '' && in_array($appTz, timezone_identifiers_list(), true)
+        ? $appTz
+        : 'Asia/Bishkek'
+);
+
 session_set_cookie_params([
     'httponly' => true,
     'samesite' => 'Lax',
@@ -95,8 +102,9 @@ function handle_register(PDO $pdo): void
         } else {
             $result = register_user($pdo, $fullName, $email, $password);
             if ($result['ok']) {
+                $loginResult = login_user($pdo, $email, $password);
                 set_flash('success', t('flash.register_ok'));
-                redirect('login');
+                redirect($loginResult['ok'] ? 'home' : 'login');
             }
             $errors = $result['errors'];
         }
@@ -128,6 +136,14 @@ function handle_event_form(PDO $pdo, string $mode): void
         'organizer_name' => '',
         'capacity' => 50,
         'description' => '',
+        'title_ky' => '',
+        'location_ky' => '',
+        'organizer_name_ky' => '',
+        'description_ky' => '',
+        'title_tr' => '',
+        'location_tr' => '',
+        'organizer_name_tr' => '',
+        'description_tr' => '',
         'image_path' => null,
     ];
     if ($_SERVER['REQUEST_METHOD'] !== 'POST' && !empty($event['event_date'])) {
@@ -147,9 +163,18 @@ function handle_event_form(PDO $pdo, string $mode): void
             'organizer_name' => trim((string) ($_POST['organizer_name'] ?? '')),
             'capacity' => $_POST['capacity'] ?? '',
             'description' => trim((string) ($_POST['description'] ?? '')),
+            'title_ky' => trim((string) ($_POST['title_ky'] ?? '')),
+            'location_ky' => trim((string) ($_POST['location_ky'] ?? '')),
+            'organizer_name_ky' => trim((string) ($_POST['organizer_name_ky'] ?? '')),
+            'description_ky' => trim((string) ($_POST['description_ky'] ?? '')),
+            'title_tr' => trim((string) ($_POST['title_tr'] ?? '')),
+            'location_tr' => trim((string) ($_POST['location_tr'] ?? '')),
+            'organizer_name_tr' => trim((string) ($_POST['organizer_name_tr'] ?? '')),
+            'description_tr' => trim((string) ($_POST['description_tr'] ?? '')),
             'image_path' => $existing['image_path'] ?? null,
         ];
-        $errors = validate_event_data($input);
+        $existingDate = $mode === 'edit' ? (string) ($existing['event_date'] ?? '') : null;
+        $errors = validate_event_data($input, $existingDate !== '' ? $existingDate : null);
 
         if ($errors === []) {
             $upload = upload_event_image($_FILES['image'] ?? []);
@@ -281,9 +306,18 @@ function dispatch(PDO $pdo, string $page): void
 
         case 'admin':
             require_admin();
+            $filters = [
+                'q' => trim((string) ($_GET['q'] ?? '')),
+                'category' => trim((string) ($_GET['category'] ?? '')),
+                'status' => trim((string) ($_GET['status'] ?? '')),
+                'availability' => trim((string) ($_GET['availability'] ?? '')),
+                'sort' => trim((string) ($_GET['sort'] ?? 'date_asc')),
+            ];
             render_view('admin/dashboard.php', [
                 'pageTitle' => t('title.admin'),
-                'events' => get_events($pdo, ['sort' => 'date_asc']),
+                'events' => get_events($pdo, $filters),
+                'categories' => get_event_categories($pdo),
+                'filters' => $filters,
             ]);
             return;
 
@@ -304,10 +338,15 @@ function dispatch(PDO $pdo, string $page): void
                 redirect('admin');
             }
             $localizedEvent = localize_event($event);
+            $filters = [
+                'q' => trim((string) ($_GET['q'] ?? '')),
+                'sort' => trim((string) ($_GET['sort'] ?? 'newest')),
+            ];
             render_view('admin/registrations.php', [
                 'pageTitle' => t('title.admin_regs', ['title' => $localizedEvent['title']]),
                 'event' => $event,
-                'registrations' => get_event_registrations($pdo, $id),
+                'registrations' => get_event_registrations($pdo, $id, $filters),
+                'filters' => $filters,
             ]);
             return;
 
